@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>たしひきバトル 🌸 ver.8</title>
+<style>
+  :root{
+    --cream:#fdf6ec;
+    --cream2:#fbeede;
+    --cherry:#e8607a;
+    --cherry-d:#c8455f;
+    --leaf:#7bb274;
+    --leaf-d:#5a9456;
+    --gold:#e9b949;
+    --ink:#5b4636;
+    --p1:#e8607a;
+    --p2:#7bb274;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{min-height:100%;height:100%;}
+  @supports(height:100dvh){html,body{height:100dvh;}}
+  body{
+    font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(232,96,122,.12), transparent 38%),
+      radial-gradient(circle at 88% 82%, rgba(123,178,116,.12), transparent 40%),
+      var(--cream);
+    color:var(--ink);
+    overflow:hidden;
+    user-select:none;
+  }
+  .petal{position:fixed;top:-40px;font-size:22px;opacity:.5;pointer-events:none;animation:fall linear infinite;z-index:0;}
+  @keyframes fall{
+    0%{transform:translateY(-40px) rotate(0deg);}
+    100%{transform:translateY(110vh) rotate(360deg);}
+  }
+  .wrap{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;overflow:hidden;}
+
+  /* ===== タイトル画面 ===== */
+  #home{
+    flex:1 1 auto;min-height:0;
+    display:flex;flex-direction:column;align-items:center;
+    gap:12px;padding:16px 22px calc(64px + env(safe-area-inset-bottom));text-align:center;
+    overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .home-scroll{display:contents;}
+  .home-foot{flex:none;width:100%;max-width:440px;padding-top:6px;}
+  .home-foot .btn-go{margin:0;width:100%;}
+  .logo{
+    font-family:Georgia,'Times New Roman',serif;font-weight:900;
+    font-size:clamp(32px,8.5vw,58px);line-height:1.05;
+    color:var(--cherry-d);
+    text-shadow:3px 3px 0 #fff, 6px 6px 0 rgba(232,96,122,.18);
+  }
+  .logo small{display:block;font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;font-weight:900;font-size:.42em;color:var(--leaf-d);margin-top:6px;}
+  .sub{font-size:clamp(14px,4vw,18px);color:var(--ink);opacity:.8;}
+  .panel{
+    background:#fff;border:3px solid var(--cream2);
+    border-radius:22px;padding:14px;width:min(440px,92vw);
+    box-shadow:0 14px 0 rgba(201,69,95,.10),0 18px 30px rgba(91,70,54,.10);
+  }
+  .panel h3{font-weight:900;margin-bottom:12px;color:var(--cherry-d);font-size:17px;}
+  .opt-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:14px;}
+  .opt{
+    flex:1;min-width:110px;border:3px solid var(--cream2);background:var(--cream);
+    border-radius:18px;padding:12px 8px;font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;font-weight:700;
+    font-size:15px;color:var(--ink);cursor:pointer;transition:.15s;
+  }
+  .opt.on{background:var(--cherry);color:#fff;border-color:var(--cherry-d);transform:translateY(-2px);}
+  .diff-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .diff{
+    border:3px solid var(--cream2);background:var(--cream);border-radius:18px;
+    padding:12px 8px;cursor:pointer;transition:.15s;font-weight:700;
+  }
+  .diff .ico{font-size:28px;display:block;}
+  .diff .nm{font-size:14px;margin-top:2px;}
+  .diff .sp{font-size:11px;opacity:.6;}
+  .diff.on{background:var(--leaf);color:#fff;border-color:var(--leaf-d);transform:translateY(-2px);}
+  .diff.on .sp{opacity:.85;}
+  #aiBox{display:none;}
+  .btn-go{
+    margin-top:4px;width:100%;border:none;border-radius:16px;
+    background:linear-gradient(180deg,var(--gold),#d9a838);
+    color:#fff;font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;font-weight:900;font-size:18px;
+    padding:16px;cursor:pointer;box-shadow:0 5px 0 #b88a26;transition:.1s;
+  }
+  .btn-go:active{transform:translateY(4px);box-shadow:0 2px 0 #b88a26;}
+
+  /* ===== ゲーム画面 ===== */
+  #game{display:none;flex:1;flex-direction:column;}
+  .scorebar{display:flex;gap:8px;padding:10px;}
+  .scard{
+    flex:1;border-radius:18px;padding:8px 10px;color:#fff;text-align:center;
+    box-shadow:0 5px 0 rgba(0,0,0,.12);transition:.2s;
+  }
+  .scard.p1{background:var(--cherry);}
+  .scard.p2{background:var(--leaf);}
+  .scard .nm{font-weight:700;font-size:13px;opacity:.9;}
+  .scard .sc{font-family:Georgia,serif;font-weight:900;font-size:30px;line-height:1;}
+  .scard.lead{transform:scale(1.05);}
+  .hpwrap{margin-top:6px;height:12px;background:rgba(255,255,255,.35);border-radius:8px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.2);}
+  .hpbar{height:100%;width:0%;border-radius:8px;transition:width .4s cubic-bezier(.22,1,.36,1);}
+  .scard.p1 .hpbar{background:linear-gradient(90deg,#fff7,#fff);}
+  .scard.p2 .hpbar{background:linear-gradient(90deg,#fff7,#fff);}
+  .hptxt{font-size:11px;font-weight:700;opacity:.9;margin-top:3px;}
+  .hpwrap.low .hpbar{animation:hppulse .6s infinite;}
+  @keyframes hppulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+  .qno{text-align:center;font-weight:700;color:var(--ink);opacity:.65;font-size:12px;margin:1px 0 2px;}
+
+  .arena{flex:1;display:flex;flex-direction:column;}
+  /* 上下対面レイアウト */
+  .side{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;gap:6px;position:relative;}
+  .side.top{transform:rotate(180deg);background:linear-gradient(180deg,rgba(232,96,122,.06),transparent);}
+  .side.bottom{background:linear-gradient(0deg,rgba(123,178,116,.06),transparent);}
+  .side.win{animation:flash .5s;}
+  @keyframes flash{0%,100%{background:transparent;}50%{background:rgba(233,185,73,.35);}}
+  .qbox{
+    font-family:Georgia,serif;font-weight:900;
+    font-size:clamp(24px,7vw,38px);color:var(--ink);
+    background:#fff;border:3px solid var(--cream2);border-radius:16px;
+    padding:4px 18px;box-shadow:0 5px 0 rgba(91,70,54,.10);
+  }
+  .pads{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:min(248px,68vw);}
+  .pad{
+    border:none;border-radius:13px;background:#fff;border:3px solid var(--cream2);
+    font-family:Georgia,serif;font-weight:900;font-size:20px;color:var(--cherry-d);
+    padding:8px 0;cursor:pointer;box-shadow:0 4px 0 rgba(91,70,54,.12);transition:.08s;
+  }
+  .side.bottom .pad{color:var(--leaf-d);}
+  .pad:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(91,70,54,.12);}
+  .pad.bad{animation:shake .3s;background:#ffd9d9;}
+  @keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-6px);}75%{transform:translateX(6px);}}
+  /* せいかい / もういちど スタンプ */
+  .side-stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);font-weight:900;font-size:clamp(30px,9vw,46px);padding:10px 26px;border-radius:18px;pointer-events:none;opacity:0;z-index:3;white-space:nowrap;}
+  .side-stamp.ok{background:rgba(123,178,116,.95);color:#fff;border:4px solid #5a9456;}
+  .side-stamp.ng{background:rgba(232,96,122,.95);color:#fff;border:4px solid #c8455f;}
+  .side-stamp.show{animation:stamp .9s;}
+  @keyframes stamp{0%{transform:translate(-50%,-50%) scale(0) rotate(-12deg);opacity:0;}25%{transform:translate(-50%,-50%) scale(1.1) rotate(-6deg);opacity:1;}70%{opacity:1;}100%{transform:translate(-50%,-50%) scale(1) rotate(-6deg);opacity:0;}}
+  .divider{height:4px;background:repeating-linear-gradient(90deg,var(--gold) 0 14px,transparent 14px 24px);opacity:.5;}
+  /* 綱引きゲージ */
+  .tug{display:flex;align-items:center;gap:8px;padding:4px 12px;}
+  .tug-end{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;}
+  .cpu-ico{font-size:16px;line-height:1;}
+  .p2end .cpu-ico{transform:rotate(180deg);}
+  .tug-num{font-family:Georgia,serif;font-weight:900;font-size:20px;}
+  .p2end .tug-num{color:var(--cherry-d);transform:rotate(180deg);}
+  .p1end .tug-num{color:var(--leaf-d);}
+  .tug-track{
+    position:relative;flex:1;height:26px;border-radius:14px;overflow:hidden;
+    background:var(--cream2);box-shadow:inset 0 2px 4px rgba(91,70,54,.18);
+    border:3px solid #fff;
+  }
+  /* 左(チェリー=P2)が左から、右(リーフ=P1)が右から伸びる */
+  .tug-fill2{position:absolute;left:0;top:0;height:100%;width:50%;background:linear-gradient(90deg,var(--cherry),var(--cherry) 80%,transparent);transition:width .45s cubic-bezier(.22,1,.36,1);}
+  .tug-fill1{position:absolute;right:0;top:0;height:100%;width:50%;background:linear-gradient(270deg,var(--leaf),var(--leaf) 80%,transparent);transition:width .45s cubic-bezier(.22,1,.36,1);}
+  .tug-center{position:absolute;left:50%;top:0;height:100%;width:2px;background:rgba(91,70,54,.25);transform:translateX(-50%);}
+  .tug-knot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:20px;transition:left .45s cubic-bezier(.22,1,.36,1);z-index:2;filter:drop-shadow(0 1px 1px rgba(0,0,0,.2));}
+
+  .topbtns{display:flex;gap:8px;padding:8px 10px calc(56px + env(safe-area-inset-bottom));}
+  .mini{flex:1;border:3px solid var(--cream2);background:#fff;border-radius:14px;padding:13px;min-height:48px;font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;font-weight:700;font-size:13px;color:var(--ink);cursor:pointer;}
+
+  /* ===== 対AIバトル画面 ===== */
+  #battle{display:none;flex:1;flex-direction:column;position:relative;}
+  .bt-arena{display:flex;align-items:flex-start;justify-content:space-between;padding:14px 12px 6px;gap:6px;}
+  .bt-fighter{flex:1;text-align:center;position:relative;}
+  .bt-char{font-size:clamp(46px,15vw,72px);line-height:1;transition:transform .2s;}
+  .bt-fighter.attack .bt-char{animation:lunge .35s;}
+  .bt-fighter.hit .bt-char{animation:hitshake .4s;}
+  .bt-fighter.ko .bt-char{transform:rotate(90deg);opacity:.4;filter:grayscale(1);}
+  @keyframes lunge{0%,100%{transform:translateY(0);}40%{transform:translateY(-14px) scale(1.12);}}
+  @keyframes hitshake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+  .bt-name{font-weight:700;font-size:13px;margin-top:2px;}
+  .bt-hpwrap{margin:5px auto 0;width:90%;max-width:150px;height:14px;background:var(--cream2);border-radius:9px;overflow:hidden;border:2px solid #fff;box-shadow:inset 0 1px 2px rgba(0,0,0,.2);}
+  .bt-hpbar{height:100%;width:100%;border-radius:9px;transition:width .5s cubic-bezier(.22,1,.36,1);}
+  .bt-hpbar.p1{background:linear-gradient(90deg,#7bb274,#5a9456);}
+  .bt-hpbar.p2{background:linear-gradient(90deg,#e8607a,#c8455f);}
+  .bt-hpbar.mid{background:linear-gradient(90deg,#e9b949,#d9a838)!important;}
+  .bt-hpbar.low{background:linear-gradient(90deg,#e0392f,#a82820)!important;animation:hppulse .5s infinite;}
+  .bt-hptxt{font-family:Georgia,serif;font-weight:900;font-size:16px;margin-top:3px;color:var(--ink);}
+  .bt-hptxt small{font-size:11px;opacity:.55;}
+  .bt-badge{position:absolute;top:-6px;right:18%;font-size:24px;opacity:0;}
+  .bt-badge.show{opacity:1;animation:badgepop .4s;}
+  @keyframes badgepop{0%{transform:scale(0) rotate(-30deg);}100%{transform:scale(1) rotate(0);}}
+  .bt-mid{flex:none;align-self:center;text-align:center;padding-top:18px;}
+  .bt-vs{font-family:Georgia,serif;font-weight:900;font-size:22px;color:var(--gold);}
+  .bt-turn{font-size:12px;font-weight:700;opacity:.6;}
+  .dmg-pop{position:absolute;top:28%;left:50%;transform:translateX(-50%);font-family:Georgia,serif;font-weight:900;font-size:30px;color:#e0392f;text-shadow:1px 1px 0 #fff;pointer-events:none;animation:dmgfloat 1s forwards;z-index:3;}
+  @keyframes dmgfloat{0%{opacity:0;transform:translate(-50%,0) scale(.6);}25%{opacity:1;transform:translate(-50%,-14px) scale(1.15);}100%{opacity:0;transform:translate(-50%,-44px) scale(1);}}
+
+  .bt-qcard{margin:4px 14px 0;background:#fff;border:3px solid var(--cream2);border-radius:20px;padding:10px;text-align:center;box-shadow:0 6px 0 rgba(91,70,54,.10);transition:.25s;}
+  .bt-qcard.defense{border-color:#5aa0e0;background:#eef6ff;box-shadow:0 6px 0 rgba(42,109,176,.18);}
+  .bt-turnlbl{font-weight:900;font-size:15px;color:var(--cherry-d);}
+  .bt-qcard.defense .bt-turnlbl{color:#2a6db0;}
+  .bt-q{font-family:Georgia,serif;font-weight:900;font-size:clamp(34px,11vw,52px);color:var(--ink);}
+  .bt-timerwrap{display:flex;align-items:center;gap:8px;margin-top:8px;}
+  .bt-clock{font-size:16px;flex:none;}
+  .bt-timertrack{flex:1;height:12px;background:var(--cream2);border-radius:8px;overflow:hidden;border:2px solid #fff;box-shadow:inset 0 1px 2px rgba(0,0,0,.15);}
+  .bt-timerbar{height:100%;width:100%;background:linear-gradient(90deg,#7bb274,#5a9456);border-radius:8px;transition:width .1s linear;}
+  .bt-timerbar.warn{background:linear-gradient(90deg,#e9b949,#d9a838);}
+  .bt-timerbar.danger{background:linear-gradient(90deg,#e0392f,#a82820);animation:hppulse .4s infinite;}
+  .bt-timernum{font-family:Georgia,serif;font-weight:900;font-size:14px;color:var(--ink);flex:none;width:38px;text-align:right;}
+
+  .bt-pads{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px;align-content:center;width:min(320px,86vw);margin:0 auto;}
+  .bt-pad{border:3px solid var(--cream2);background:#fff;border-radius:16px;font-family:Georgia,serif;font-weight:900;font-size:26px;color:var(--cherry-d);padding:14px 0;cursor:pointer;box-shadow:0 4px 0 rgba(91,70,54,.12);transition:.08s;}
+  .bt-pad:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(91,70,54,.12);}
+  .bt-pad.bad{animation:shake .3s;background:#ffd9d9;}
+  .bt-pad.disabled{opacity:.4;pointer-events:none;}
+
+  .bt-foot{text-align:center;padding:4px 14px calc(56px + env(safe-area-inset-bottom));}
+  .bt-hint{font-size:12px;font-weight:700;opacity:.6;}
+  .bt-foot .mini{flex:none;display:inline-block;width:auto;padding:12px 30px;margin-top:10px!important;}
+
+  .bt-flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px;color:#fff;pointer-events:none;opacity:0;z-index:4;text-align:center;padding:0 20px;}
+  .bt-flash.show{animation:btflash .9s;}
+  @keyframes btflash{0%{opacity:0;transform:scale(.6);}20%{opacity:1;transform:scale(1);}80%{opacity:1;}100%{opacity:0;}}
+  .bt-flash.guard{background:rgba(42,109,176,.55);}
+  .bt-flash.penalty{background:rgba(224,57,47,.55);}
+  .bt-flash.retry{background:rgba(233,150,73,.55);}
+  .bt-flash.atk{background:rgba(217,168,56,.55);}
+
+  /* 正解確認オーバーレイ（防御失敗・時間切れ） */
+  .bt-reveal{
+    position:absolute;inset:0;z-index:6;display:none;
+    align-items:center;justify-content:center;padding:20px;
+    background:rgba(91,70,54,.5);backdrop-filter:blur(3px);
+  }
+  .bt-reveal.show{display:flex;animation:btflash .3s;}
+  .bt-reveal-card{
+    background:#fff;border:4px solid var(--cherry);border-radius:24px;
+    padding:22px 24px;text-align:center;width:min(320px,86vw);
+    box-shadow:0 14px 30px rgba(0,0,0,.3);
+  }
+  .bt-reveal-msg{font-weight:900;font-size:22px;color:var(--cherry-d);margin-bottom:6px;}
+  .bt-reveal-ans{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:16px;}
+  .bt-reveal-ans b{font-family:Georgia,serif;font-size:40px;color:var(--leaf-d);vertical-align:-4px;margin-left:4px;}
+  .bt-reveal-next{
+    width:100%;border:none;border-radius:16px;
+    background:linear-gradient(180deg,var(--gold),#d9a838);
+    color:#fff;font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;font-weight:900;font-size:17px;
+    padding:13px;cursor:pointer;box-shadow:0 5px 0 #b88a26;transition:.1s;
+  }
+  .bt-reveal-next:active{transform:translateY(4px);box-shadow:0 2px 0 #b88a26;}
+
+  /* ===== ソロモード（エンドレス／100びょう） ===== */
+  #solo{display:none;flex:1;flex-direction:column;position:relative;}
+  .so-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 4px;}
+  .so-mode{font-weight:900;font-size:15px;color:var(--cherry-d);}
+  .so-count{font-family:Georgia,serif;font-weight:900;font-size:34px;color:var(--leaf-d);line-height:1;}
+  .so-count small{font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;font-size:13px;color:var(--ink);opacity:.7;margin-left:4px;}
+  .so-best{font-size:12px;opacity:.6;font-weight:700;}
+  .deftbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}
+  .deftbl th,.deftbl td{border:2px solid var(--cream2);padding:4px 2px;text-align:center;}
+  .deftbl th{background:var(--cream);font-weight:700;}
+  .opt.small{font-size:13px;padding:10px 6px;min-width:0;}
+  .opt.small.on{background:var(--leaf);border-color:var(--leaf-d);}
+  .bt-qcard .bt-prog{font-weight:900;font-size:13px;color:#2a6db0;margin-top:2px;min-height:16px;}
+
+  /* 背の低い画面（iPhone横・Safariのツールバーあり）向けの詰め */
+  #battle,#solo{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .bt-pads{min-height:0;}
+  .bt-pad{padding:clamp(8px,1.8vh,14px) 0;font-size:min(26px,3.6vh);}
+  .bt-char{font-size:min(15vw,72px,9vh);}
+  @media (max-height:720px){
+    .bt-arena{padding:8px 12px 2px;}
+    .bt-qcard{padding:6px 10px;margin-top:2px;}
+    .bt-q{font-size:min(11vw,40px);}
+    .bt-timerwrap{margin-top:4px;}
+    .bt-pads{gap:6px;padding:6px 14px;}
+    .bt-foot,.topbtns{padding-bottom:calc(24px + env(safe-area-inset-bottom));}
+    .so-head{padding:8px 16px 2px;}
+    .so-count{font-size:28px;}
+  }
+
+  /* iPad（広い画面）ではパッドを大きく */
+  @media (min-width:700px) and (min-height:700px){
+    .bt-pads{width:min(460px,60vw);gap:12px;}
+    .bt-pad{padding:clamp(10px,2.2vh,20px) 0;font-size:32px;}
+    .bt-q{font-size:min(56px,7vh);}
+    .bt-pads{padding:8px 14px;}
+  }
+
+  /* ===== テンキー・くりあがり ===== */
+  .pad.key,.bt-pad.key{background:var(--cream);color:var(--ink);font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;font-size:16px;}
+  .pad.ok,.bt-pad.ok{background:var(--leaf);color:#fff;border-color:var(--leaf-d);font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;font-size:16px;}
+  .bt-pad.ok{font-size:20px;}
+  .qbox.wide{font-size:clamp(20px,5.6vw,32px);padding:4px 12px;}
+  .bt-q.wide{font-size:clamp(28px,8.6vw,46px);}
+  .q-entry{color:var(--cherry-d);}
+  .q-entry.empty{color:#d9c7ad;}
+  /* さくらんぼ図 */
+  .cherry{margin:6px auto 14px;max-width:300px;text-align:center;}
+  .cherry svg{width:100%;height:auto;display:block;}
+  .cherry .step{font-size:14px;font-weight:700;color:var(--ink);line-height:1.7;}
+  .cherry .step b{font-family:Georgia,serif;font-size:18px;color:var(--leaf-d);}
+  .cherry .step .hl{color:var(--cherry-d);}
+  #over .cherry .step{font-size:13px;}
+
+  /* ===== おやモード ===== */
+  .parent-link{margin-top:18px;font-size:12px;color:var(--ink);opacity:.45;text-decoration:underline;cursor:pointer;padding:10px;}
+  #parent{display:none;flex:1;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 18px calc(56px + env(safe-area-inset-bottom));gap:12px;align-items:center;}
+  #parent .panel{text-align:left;}
+  #parent h2{font-weight:900;color:var(--cherry-d);font-size:20px;text-align:center;}
+  #parent h3{margin-bottom:8px;}
+  .ptbl{width:100%;border-collapse:collapse;font-size:13px;}
+  .ptbl th,.ptbl td{border-bottom:1px solid var(--cream2);padding:5px 4px;text-align:left;}
+  .ptbl th{font-weight:700;background:var(--cream);}
+  .ptbl td.num{text-align:right;font-family:Georgia,serif;font-weight:900;}
+  .pstat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .pstat div{background:var(--cream);border-radius:14px;padding:8px;text-align:center;}
+  .pstat b{display:block;font-family:Georgia,serif;font-size:22px;color:var(--leaf-d);}
+  .pstat span{font-size:11px;opacity:.7;}
+  .weakbar{display:inline-block;height:10px;background:var(--cherry);border-radius:5px;vertical-align:middle;}
+  .pbtn{border:3px solid var(--cream2);background:#fff;border-radius:14px;padding:10px 14px;font-family:inherit;font-weight:700;font-size:13px;color:var(--ink);cursor:pointer;margin:4px 4px 0 0;}
+  .pbtn.danger{border-color:#ffd9d9;color:#c8455f;}
+  .stamps{display:flex;flex-wrap:wrap;gap:4px;}
+  .stamps span{font-size:11px;background:var(--gold-light,#fbf0cc);border-radius:8px;padding:3px 6px;}
+  .pnote{font-size:11px;opacity:.6;margin-top:6px;line-height:1.5;}
+
+  /* ===== 勝敗オーバーレイ ===== */
+  #over{
+    display:none;position:fixed;inset:0;z-index:5;
+    background:rgba(91,70,54,.45);backdrop-filter:blur(4px);
+    align-items:center;justify-content:center;padding:20px;
+  }
+  .result{
+    background:#fff;border-radius:28px;padding:30px 24px 34px;text-align:center;
+    width:min(380px,92vw);box-shadow:0 18px 40px rgba(0,0,0,.3);animation:pop .4s;
+  }
+  @keyframes pop{0%{transform:scale(.7);opacity:0;}100%{transform:scale(1);opacity:1;}}
+  .result .crown{font-size:62px;}
+  .result h2{font-family:Georgia,serif;font-weight:900;font-size:30px;color:var(--gold);margin:6px 0;}
+  .result .fin{font-size:16px;color:var(--ink);margin-bottom:18px;}
+  .result .fin b{color:var(--cherry-d);}
+  .again{width:100%;border:none;border-radius:18px;background:var(--cherry);color:#fff;font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;font-weight:900;font-size:18px;padding:16px;cursor:pointer;box-shadow:0 5px 0 var(--cherry-d);margin-bottom:14px;}
+  .home2{width:100%;border:none;border-radius:18px;background:var(--cream2);color:var(--ink);font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',sans-serif;font-weight:700;font-size:15px;padding:14px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- タイトル -->
+  <div id="home">
+    <div class="home-scroll">
+      <div class="logo">たしひき<br>バトル<small>🌸 こたえは 0〜10 ver.8 🌸</small></div>
+      <div class="sub">たしざん と ひきざん（こたえは 0〜10）で しょうぶ！</div>
+
+      <div class="panel">
+        <h3>もんだい を えらんでね</h3>
+        <div class="opt-row" style="margin-bottom:0;">
+          <div class="opt kind on" data-kind="add">➕ たしざん</div>
+          <div class="opt kind" data-kind="sub">➖ ひきざん</div>
+          <div class="opt kind" data-kind="mix">🔀 まぜる</div>
+        </div>
+        <div id="rangeBox">
+          <h3 style="margin-top:12px;">はんい</h3>
+          <div class="opt-row" style="margin-bottom:0;">
+            <div class="opt range on" data-range="basic">🌱 0〜10<br><span style="font-size:11px;font-weight:400">こたえが 0〜10</span></div>
+            <div class="opt range" data-range="carry">🍒 くりあがり<br>くりさがり<span style="font-size:11px;font-weight:400;display:block">8＋5、13−8 など</span></div>
+            <div class="opt range" data-range="all">🌈 ぜんぶ<br><span style="font-size:11px;font-weight:400">りょうほう まぜる</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>あいて を えらんでね</h3>
+        <div class="opt-row">
+          <div class="opt on" data-mode="human">👧 ふたりで<br>たいせん</div>
+          <div class="opt" data-mode="ai">🤖 コンピュータ<br>と たいせん</div>
+          <div class="opt" data-mode="endless">♾️ エンドレス<br><span style="font-size:11px;font-weight:400">1もん 10びょう・まちがえるまで</span></div>
+          <div class="opt" data-mode="time100">⏱️ 100びょう<br><span style="font-size:11px;font-weight:400">100びょうで なんもん？</span></div>
+        </div>
+
+        <div id="aiBox">
+          <h3>つよさ</h3>
+          <div class="diff-grid">
+            <div class="diff on" data-ai="0"><span class="ico">🐣</span><span class="nm">かんたん</span><span class="sp">ゆっくり</span></div>
+            <div class="diff" data-ai="1"><span class="ico">🐰</span><span class="nm">ふつう</span><span class="sp">そこそこ</span></div>
+            <div class="diff" data-ai="2"><span class="ico">😈</span><span class="nm">むずかしい</span><span class="sp">はやい</span></div>
+            <div class="diff" data-ai="3"><span class="ico">🐲</span><span class="nm">げきむず</span><span class="sp">そくとう</span></div>
+            <div class="diff" data-ai="4"><span class="ico">👹</span><span class="nm">おにがみ</span><span class="sp">ちょうそくとう</span></div>
+            <div class="diff" data-ai="5"><span class="ico">👾</span><span class="nm">まおう</span><span class="sp">しゅんさつ</span></div>
+          </div>
+          <h3 style="margin-top:14px;">🛡️ ぼうぎょ の ルール</h3>
+          <div class="opt-row" style="margin-bottom:0;">
+            <div class="opt small def on" data-def="ai">いまのルール<br><span style="font-size:11px;font-weight:400">AIより はやく 1もん</span></div>
+            <div class="opt small def" data-def="test">🧪 テストばん<br><span style="font-size:11px;font-weight:400">じかん こてい で Nもん</span></div>
+          </div>
+          <table class="deftbl" id="defTbl"></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="home-foot">
+      <button class="btn-go" id="start">スタート！</button>
+      <div class="parent-link" id="parentLink">👨‍👩‍👧 おやモード（きろく・にがて）</div>
+    </div>
+  </div>
+
+  <!-- おやモード -->
+  <div id="parent">
+    <h2>👨‍👩‍👧 おやモード</h2>
+    <div class="panel" style="width:min(520px,94vw);">
+      <h3>ぜんたい</h3>
+      <div class="pstat" id="pStat"></div>
+      <div class="pnote">正答率・平均秒は こうげき／エンドレス／100びょう／ふたり（プレイヤー1）の回答をすべて合算。平均秒は こうげき・ソロの回答時間のみ。</div>
+    </div>
+    <div class="panel" style="width:min(520px,94vw);">
+      <h3>さいこう きろく</h3>
+      <div class="pstat" id="pBest"></div>
+      <h3 style="margin-top:12px;">コンピュータ戦 の せいせき</h3>
+      <table class="ptbl" id="pAi"></table>
+    </div>
+    <div class="panel" style="width:min(520px,94vw);">
+      <h3>にがて な もんだい</h3>
+      <div style="font-size:12px;margin-bottom:8px;">
+        にがて優先出題：<button class="pbtn" id="pWeakToggle" style="margin:0;padding:6px 12px;"></button>
+      </div>
+      <div style="font-size:12px;margin-bottom:8px;">
+        くりあがり・くりさがりの選択肢：<button class="pbtn" id="pCarryToggle" style="margin:0;padding:6px 12px;"></button>
+      </div>
+      <table class="ptbl" id="pWeak"></table>
+      <div class="pnote">間違えるたびに +1、正解すると −1。値が大きい式ほど よく出ます（出題の約4割が この表から）。</div>
+    </div>
+    <div class="panel" style="width:min(520px,94vw);">
+      <h3>あそんだ きろく（さいきん 30回）</h3>
+      <table class="ptbl" id="pHist"></table>
+      <h3 style="margin-top:12px;">あそんだ日</h3>
+      <div class="stamps" id="pStamps"></div>
+    </div>
+    <div class="panel" style="width:min(520px,94vw);">
+      <h3>きろく の そうさ</h3>
+      <button class="pbtn" id="pResetWeak">にがて表 を リセット</button>
+      <button class="pbtn danger" id="pResetAll">きろく を すべて けす</button>
+      <div class="pnote">記録は この端末・このブラウザの中に保存されます（サーバーには送りません）。</div>
+    </div>
+    <div class="home-foot" style="margin-top:6px;"><button class="btn-go" id="parentBack">🏠 タイトルへ もどる</button></div>
+  </div>
+
+  <!-- ゲーム -->
+  <div id="game">
+    <div class="qno" id="qno">だい 1 もん</div>
+
+    <div class="arena">
+      <!-- 上：プレイヤー2（さかさま） -->
+      <div class="side top" id="sideTop">
+        <div class="qbox" id="qTop">7 − 3</div>
+        <div class="pads" id="padsTop"></div>
+        <div class="side-stamp" id="stampTop"></div>
+      </div>
+      <div class="tug" id="tug">
+        <div class="tug-end p2end"><span class="tug-num" id="numTop">0</span></div>
+        <div class="tug-track">
+          <div class="tug-fill2" id="fill2"></div>
+          <div class="tug-fill1" id="fill1"></div>
+          <div class="tug-center"></div>
+          <div class="tug-knot" id="knot">⭐</div>
+        </div>
+        <div class="tug-end p1end"><span class="tug-num" id="numBot">0</span></div>
+      </div>
+      <!-- 下：プレイヤー1 -->
+      <div class="side bottom" id="sideBot">
+        <div class="qbox" id="qBot">7 − 3</div>
+        <div class="pads" id="padsBot"></div>
+        <div class="side-stamp" id="stampBot"></div>
+      </div>
+    </div>
+
+    <div class="topbtns">
+      <button class="mini" id="pause">⏸ ストップ</button>
+      <button class="mini" id="quit">🏠 やめる</button>
+    </div>
+  </div>
+
+  <!-- 対AIバトル画面 -->
+  <div id="battle">
+    <div class="bt-arena">
+      <div class="bt-fighter" id="btP1">
+        <div class="bt-char" id="btChar1">🐻</div>
+        <div class="bt-name">くまさん</div>
+        <div class="bt-hpwrap"><div class="bt-hpbar p1" id="btHp1"></div></div>
+        <div class="bt-hptxt"><span id="btHpN1">300</span><small>/300</small></div>
+        <div class="bt-badge" id="btBadge1"></div>
+      </div>
+      <div class="bt-mid">
+        <div class="bt-vs">VS</div>
+        <div class="bt-turn" id="btTurn">1 ターンめ</div>
+      </div>
+      <div class="bt-fighter" id="btP2">
+        <div class="bt-char" id="btChar2">🐰</div>
+        <div class="bt-name" id="btName2">うさぎさん</div>
+        <div class="bt-hpwrap"><div class="bt-hpbar p2" id="btHp2"></div></div>
+        <div class="bt-hptxt"><span id="btHpN2">300</span><small>/300</small></div>
+        <div class="bt-badge" id="btBadge2"></div>
+      </div>
+    </div>
+
+    <div class="bt-qcard" id="btQcard">
+      <div class="bt-turnlbl" id="btTurnLbl">⚔️ こうげき</div>
+      <div class="bt-prog" id="btProg"></div>
+      <div class="bt-q" id="btQ">7 − 3</div>
+      <div class="bt-timerwrap">
+        <span class="bt-clock">⏱️</span>
+        <div class="bt-timertrack"><div class="bt-timerbar" id="btTimerBar"></div></div>
+        <span class="bt-timernum" id="btTimerNum">15.0</span>
+      </div>
+    </div>
+
+    <div class="bt-pads" id="btPads"></div>
+
+    <div class="bt-foot">
+      <div class="bt-hint" id="btHint">はやく とくほど ダメージ大！</div>
+      <button class="mini" id="btQuit" style="margin-top:6px;">🏠 やめる</button>
+    </div>
+
+    <div class="bt-flash" id="btFlash"></div>
+
+    <!-- 正解確認オーバーレイ（防御失敗・時間切れ時） -->
+    <div class="bt-reveal" id="btReveal">
+      <div class="bt-reveal-card">
+        <div class="bt-reveal-msg" id="btRevealMsg">ざんねん！</div>
+        <div class="bt-reveal-ans"><span id="btRevealQ"></span> ＝ <b id="btRevealAns">0</b></div>
+        <div id="btRevealCherry"></div>
+        <button class="bt-reveal-next" id="btRevealNext">タップで つぎへ ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ソロモード画面 -->
+  <div id="solo">
+    <div class="so-head">
+      <div>
+        <div class="so-mode" id="soMode">♾️ エンドレス</div>
+        <div class="so-best" id="soSub"></div>
+      </div>
+      <div class="so-count"><span id="soCount">0</span><small>もん</small></div>
+    </div>
+    <div class="bt-qcard" id="soQcard">
+      <div class="bt-turnlbl" id="soLbl">まちがえるまで つづく！</div>
+      <div class="bt-q" id="soQ">7 − 3</div>
+      <div class="bt-timerwrap" id="soTimerWrap">
+        <span class="bt-clock">⏱️</span>
+        <div class="bt-timertrack"><div class="bt-timerbar" id="soTimerBar"></div></div>
+        <span class="bt-timernum" id="soTimerNum">100.0</span>
+      </div>
+    </div>
+    <div class="bt-pads" id="soPads"></div>
+    <div class="bt-foot">
+      <div class="bt-hint" id="soHint"></div>
+      <button class="mini" id="soQuit" style="margin-top:6px;">🏠 やめる</button>
+    </div>
+    <div class="bt-flash" id="soFlash"></div>
+  </div>
+</div>
+
+<!-- 勝敗 -->
+<div id="over">
+  <div class="result">
+    <div class="crown" id="crown">👑</div>
+    <h2 id="winTitle">プレイヤー1 の かち！</h2>
+    <div class="fin" id="finScore"></div>
+    <button class="again" id="again">もういちど</button>
+    <button class="home2" id="toHome">タイトルへ</button>
+  </div>
+</div>
+
+<script>
+// ---- 花びら ----
+try{
+  const e=['🌸','🌸','🌼','🍃'];
+  for(let i=0;i<8;i++){
+    const p=document.createElement('div');
+    p.className='petal';p.textContent=e[i%e.length];
+    p.style.left=Math.random()*100+'vw';
+    p.style.animationDuration=(7+Math.random()*7)+'s';
+    p.style.animationDelay=(-Math.random()*10)+'s';
+    p.style.fontSize=(16+Math.random()*16)+'px';
+    document.body.appendChild(p);
+  }
+}catch(err){}
+
+// ---- 設定 ----
+const LEAD=100, GAIN=10, MISS=20;  // 点差LEADで決着、正解で相手に+10、ミスで自分に重ダメージ(相手+20相当)
+const AI_TIME=[[10,14],[5,8],[2,4],[1,2],[0.6,1.2],[0.3,0.7]]; // びょう（数字が小さいほど強い）
+const PLAYER_LIMIT=[15,15,15,12,8,2.4]; // 攻撃ターンでプレイヤーが答える制限時間（びょう）
+let mode='human', aiLevel=0, kind='add', defMode='ai', range='basic';
+// テストばん：[せいげん じかん（びょう）, ひつような せいかい かず]  ※ここを書き換えれば調整できる
+const TEST_DEF=[[20,1],[15,1],[10,2],[10,3],[10,4],[10,5]];
+let s1=0,s2=0;          // s1=P1が相手に与えた累計, s2=P2が与えた累計
+let qP1=null,qP2=null;  // 各プレイヤーの現在の問題
+let n1=0,n2=0;          // 各プレイヤーの問題番号
+let lock1=false,lock2=false; // 演出中の入力ロック
+let aiTimer=null, paused=false;
+
+// ---- 選択UI ----
+document.querySelectorAll('.opt.kind').forEach(o=>o.onclick=()=>{
+  document.querySelectorAll('.opt.kind').forEach(x=>x.classList.remove('on'));
+  o.classList.add('on');kind=o.dataset.kind;
+});
+document.querySelectorAll('.opt.range').forEach(o=>o.onclick=()=>{
+  document.querySelectorAll('.opt.range').forEach(x=>x.classList.remove('on'));
+  o.classList.add('on');range=o.dataset.range;
+});
+document.querySelectorAll('.opt.def').forEach(o=>o.onclick=()=>{
+  document.querySelectorAll('.opt.def').forEach(x=>x.classList.remove('on'));
+  o.classList.add('on');defMode=o.dataset.def;
+});
+document.querySelectorAll('.opt:not(.kind):not(.def):not(.range)').forEach(o=>o.onclick=()=>{
+  document.querySelectorAll('.opt:not(.kind):not(.def):not(.range)').forEach(x=>x.classList.remove('on'));
+  o.classList.add('on');mode=o.dataset.mode;
+  document.getElementById('aiBox').style.display=(mode==='ai')?'block':'none';
+});
+document.querySelectorAll('.diff').forEach(d=>d.onclick=()=>{
+  document.querySelectorAll('.diff').forEach(x=>x.classList.remove('on'));
+  d.classList.add('on');aiLevel=+d.dataset.ai;
+});
+
+// ============================================================
+// 記録（この端末のブラウザに保存）：最高記録・にがて表・履歴・スタンプ
+// ============================================================
+const REC_KEY='tashihiki_rec_v1';
+const REC_DEFAULT=()=>({best:{endless:0,time100:0},ai:{w:[0,0,0,0,0,0],l:[0,0,0,0,0,0]},miss:{},hist:[],stamps:{},tot:{c:0,m:0,secSum:0,secN:0},weakOn:true,showCarry:true});
+let R=REC_DEFAULT();
+function recLoad(){try{const j=localStorage.getItem(REC_KEY);if(j){const o=JSON.parse(j);R=Object.assign(REC_DEFAULT(),o);R.tot=Object.assign(REC_DEFAULT().tot,o.tot||{});R.best=Object.assign(REC_DEFAULT().best,o.best||{});}}catch(e){R=REC_DEFAULT();}}
+function recSave(){try{localStorage.setItem(REC_KEY,JSON.stringify(R));}catch(e){}}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+// 1回の回答を記録（sec は回答時間、無ければ null）
+function recAnswer(q,ok,sec){
+  const key=q.op+q.a+'_'+q.b;
+  if(ok){R.tot.c++;if(R.miss[key]){R.miss[key]--;if(R.miss[key]<=0)delete R.miss[key];}}
+  else{R.tot.m++;R.miss[key]=(R.miss[key]||0)+1;}
+  if(ok&&sec!=null&&isFinite(sec)){R.tot.secSum+=sec;R.tot.secN++;}
+  recSave();
+}
+// 1回のプレイを記録
+function recSession(o){
+  o.date=today();o.time=new Date().toTimeString().slice(0,5);
+  R.hist.unshift(o);if(R.hist.length>30)R.hist.length=30;
+  R.stamps[o.date]=(R.stamps[o.date]||0)+1;
+  recSave();
+}
+recLoad();
+
+// ---- おやモード ----
+const MODE_LABEL={human:'ふたり',ai:'コンピュータ',endless:'エンドレス',time100:'100びょう'};
+const AI_ICO=['🐣','🐰','😈','🐲','👹','👾'];
+function renderParent(){
+  const t=R.tot,n=t.c+t.m;
+  document.getElementById('pStat').innerHTML=
+    `<div><b>${n?Math.round(t.c/n*100):0}%</b><span>正答率（${t.c}/${n}）</span></div>
+     <div><b>${t.secN?(t.secSum/t.secN).toFixed(1):'-'}</b><span>平均 びょう</span></div>
+     <div><b>${Object.keys(R.stamps).length}</b><span>あそんだ日数</span></div>`;
+  document.getElementById('pBest').innerHTML=
+    `<div><b>${R.best.endless}</b><span>♾️ エンドレス（もん）</span></div><div><b>${R.best.time100}</b><span>⏱️ 100びょう（もん）</span></div><div><b>${R.hist.length}</b><span>きろく件数</span></div>`;
+  document.getElementById('pAi').innerHTML='<tr><th>あいて</th><th>かち</th><th>まけ</th></tr>'+AI_ICO.map((c,i)=>`<tr><td>${c} ${AI_NAME[i]}</td><td class="num">${R.ai.w[i]}</td><td class="num">${R.ai.l[i]}</td></tr>`).join('');
+  const weak=Object.entries(R.miss).sort((a,b)=>b[1]-a[1]);
+  const mx=weak.length?weak[0][1]:1;
+  document.getElementById('pWeak').innerHTML=weak.length?'<tr><th>しき</th><th>こたえ</th><th>にがて度</th></tr>'+weak.slice(0,20).map(([k,v])=>{const q=keyToQ(k);return `<tr><td>${qText(q)}</td><td class="num">${q.ans}</td><td><span class="weakbar" style="width:${Math.max(10,v/mx*80)}px"></span> ${v}</td></tr>`;}).join(''):'<tr><td style="opacity:.6">まだ ありません（まちがえた式が ここに たまります）</td></tr>';
+  document.getElementById('pWeakToggle').textContent=R.weakOn?'ON（にがてを よく出す）':'OFF（ふつうに出す）';
+  document.getElementById('pCarryToggle').textContent=R.showCarry?'見せる':'かくす（0〜10 だけ）';
+  document.getElementById('pHist').innerHTML=R.hist.length?'<tr><th>日時</th><th>モード</th><th>けっか</th></tr>'+R.hist.map(h=>`<tr><td>${h.date.slice(5)} ${h.time}</td><td>${MODE_LABEL[h.mode]||h.mode}${h.lvl!=null?' '+AI_ICO[h.lvl]:''}${h.range==='carry'?' 🍒':h.range==='all'?' 🌈':''}</td><td>${h.result}</td></tr>`).join(''):'<tr><td style="opacity:.6">まだ ありません</td></tr>';
+  const days=Object.keys(R.stamps).sort().reverse().slice(0,30);
+  document.getElementById('pStamps').innerHTML=days.length?days.map(d=>`<span>${d.slice(5)}（${R.stamps[d]}回）</span>`).join(''):'<span style="opacity:.6">まだ ありません</span>';
+}
+function keyToQ(k){const op=k.slice(0,3);const [a,b]=k.slice(3).split('_').map(Number);return {a,b,op,ans:op==='add'?a+b:a-b};}
+document.getElementById('parentLink').onclick=()=>{renderParent();document.getElementById('home').style.display='none';document.getElementById('parent').style.display='flex';};
+document.getElementById('parentBack').onclick=()=>{document.getElementById('parent').style.display='none';document.getElementById('home').style.display='flex';};
+document.getElementById('pWeakToggle').onclick=()=>{R.weakOn=!R.weakOn;recSave();renderParent();};
+document.getElementById('pCarryToggle').onclick=()=>{R.showCarry=!R.showCarry;recSave();renderParent();applyCarryVisibility();};
+function applyCarryVisibility(){
+  document.getElementById('rangeBox').style.display=R.showCarry?'block':'none';
+  if(!R.showCarry){range='basic';document.querySelectorAll('.opt.range').forEach(x=>x.classList.toggle('on',x.dataset.range==='basic'));}
+}
+applyCarryVisibility();
+document.getElementById('pResetWeak').onclick=()=>{if(confirm('にがて表を リセットしますか？')){R.miss={};recSave();renderParent();}};
+document.getElementById('pResetAll').onclick=()=>{if(confirm('最高記録・にがて表・履歴を すべて消します。よろしいですか？')){R=REC_DEFAULT();recSave();renderParent();}};
+
+// ---- 設定表（ホームに表示） ----
+(function(){
+  const ico=['🐣','🐰','😈','🐲','👹','👾'];
+  const ai=[[10,14],[5,8],[2,4],[1,2],[0.6,1.2],[0.3,0.7]];
+  let h='<tr><th></th><th>いまのルール<br>AIが こたえる じかん</th><th>テストばん<br>じかん / もんすう</th></tr>';
+  ico.forEach((c,i)=>{h+=`<tr><td>${c}</td><td>${ai[i][0]}〜${ai[i][1]}びょう<br><span style="opacity:.6">（34%は 2.2〜3.5びょう）</span></td><td><b>${TEST_DEF[i][0]}びょう</b> で <b>${TEST_DEF[i][1]}もん</b></td></tr>`;});
+  document.getElementById('defTbl').innerHTML=h;
+})();
+
+// ---- もんだい生成：こたえが 0〜10 の たしざん／ひきざん ----
+// add: a+b≤10（a,b は 0〜10）、sub: a−b（a は 0〜10、b は 0〜a）。0 を含む
+// 直前と同じ問題は避ける（rejection sampling）
+let lastKey='';
+const WEAK_RATE=0.4; // 出題のうち にがて表から出す割合（にがて表に該当する式があるときだけ）
+function isCarryQ(q){ return q.op==='add' ? q.ans>10 : q.a>10; }   // くりあがり／くりさがりの式か
+function rangeOK(q){ return range==='all' || (range==='carry') === isCarryQ(q); }
+function genQ(op,carry){
+  let a,b;
+  if(!carry){
+    if(op==='add'){ a=Math.floor(Math.random()*11); b=Math.floor(Math.random()*(11-a)); }        // a+b ≦ 10
+    else{ a=Math.floor(Math.random()*11); b=Math.floor(Math.random()*(a+1)); }                     // 0 ≦ a−b
+  }else{
+    if(op==='add'){ a=2+Math.floor(Math.random()*8); b=(11-a)+Math.floor(Math.random()*(a-1)); }  // a,b ≦ 9 かつ a+b ≧ 11
+    else{ a=11+Math.floor(Math.random()*8); const one=a-10; b=(one+1)+Math.floor(Math.random()*(9-one)); } // 11〜18 から、一の位より大きい 1桁
+  }
+  return {a,b,op,ans:op==='add'?a+b:a-b};
+}
+function makeQ(){
+  // にがて優先：現在の種類（add/sub/mix）とはんいに合う式を、にがて度で重み付けして選ぶ
+  if(R.weakOn&&Math.random()<WEAK_RATE){
+    const cand=Object.entries(R.miss).filter(([k])=>k!==lastKey&&(kind==='mix'||k.startsWith(kind))&&rangeOK(keyToQ(k)));
+    const tot=cand.reduce((a,[,v])=>a+v,0);
+    if(tot>0){let r=Math.random()*tot;for(const [k,v] of cand){r-=v;if(r<=0){lastKey=k;return keyToQ(k);}}}
+  }
+  for(let i=0;i<3000;i++){
+    const op=(kind==='mix')?(Math.random()<0.5?'add':'sub'):kind;
+    const carry=(range==='all')?(Math.random()<0.5):(range==='carry');
+    const q=genQ(op,carry);
+    const key=op+q.a+'_'+q.b;
+    if(key===lastKey)continue;
+    lastKey=key;
+    return q;
+  }
+  return {a:1,b:1,op:'add',ans:2};
+}
+function qText(q){ return q.a+' '+(q.op==='add'?'＋':'−')+' '+q.b; }
+// 問題表示：テンキーのときは「8 ＋ 5 ＝ 1」のように入力中の数字も出す
+function useTenkey(){ return range!=='basic'; }
+function showQ(el,q,entry){
+  if(!useTenkey()){el.textContent=qText(q);el.classList.remove('wide');return;}
+  el.classList.add('wide');
+  el.innerHTML=qText(q)+' ＝ <span class="q-entry'+(entry?'':' empty')+'">'+(entry||'?')+'</span>';
+}
+// パッド生成：はんいが 0〜10 なら 0〜10 パッド、それ以外は 電卓型テンキー（0〜9・C・🆗）
+// container._reset() で入力中の数字を消せる
+const TENKEY=[7,8,9,4,5,6,1,2,3,'C',0,'OK'];
+function buildAnyPad(container,cls,onAnswer,onEntry){
+  container.innerHTML='';
+  if(!useTenkey()){
+    container._reset=()=>{};
+    CALC_ORDER.forEach(n=>{const b=document.createElement('button');b.className=cls;b.textContent=n;b.dataset.n=n;b.onclick=()=>onAnswer(n,b);container.appendChild(b);});
+    return;
+  }
+  let entry='';
+  container._reset=()=>{entry='';onEntry('');};
+  TENKEY.forEach(k=>{
+    const b=document.createElement('button');b.className=cls;
+    if(k==='C'){b.classList.add('key');b.textContent='C';}
+    else if(k==='OK'){b.classList.add('ok');b.textContent='🆗';}
+    else{b.textContent=k;b.dataset.n=k;}
+    b.onclick=()=>{
+      if(b.classList.contains('disabled'))return;
+      if(k==='C'){entry='';}
+      else if(k==='OK'){ if(entry==='')return; const n=+entry; entry=''; onEntry(''); onAnswer(n,b); return; }
+      else{ if(entry.length>=2)return; entry+=k; }
+      onEntry(entry);
+    };
+    container.appendChild(b);
+  });
+}
+// さくらんぼ図（くりあがり・くりさがりのときだけ）
+function cherryHTML(q){
+  if(!isCarryQ(q))return '';
+  const circ=(x,y,n)=>`<circle cx="${x}" cy="${y}" r="17" fill="#fbe1e6" stroke="#e8607a" stroke-width="3"/><text x="${x}" y="${y+7}" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="20" fill="#5b4636">${n}</text>`;
+  if(q.op==='add'){
+    const p=10-q.a, r=q.b-p;   // b を p と r に分ける（a+p=10）
+    const svg=`<svg viewBox="0 0 260 110"><text x="60" y="34" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="34" fill="#5b4636">${q.a} ＋ ${q.b}</text>
+      <line x1="120" y1="44" x2="100" y2="72" stroke="#7bb274" stroke-width="3"/><line x1="120" y1="44" x2="140" y2="72" stroke="#7bb274" stroke-width="3"/>
+      ${circ(100,88,p)}${circ(140,88,r)}</svg>`;
+    return `<div class="cherry">${svg}<div class="step">${q.b} を <span class="hl">${p}</span> と <span class="hl">${r}</span> に わける<br>${q.a} ＋ ${p} ＝ <b>10</b>　→　10 ＋ ${r} ＝ <b>${q.ans}</b></div></div>`;
+  }else{
+    const one=q.a-10, t=10-q.b;   // a を 10 と one に分ける、10−b=t、t+one
+    const svg=`<svg viewBox="0 0 260 110"><text x="60" y="34" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="34" fill="#5b4636">${q.a} − ${q.b}</text>
+      <line x1="30" y1="44" x2="20" y2="72" stroke="#7bb274" stroke-width="3"/><line x1="30" y1="44" x2="60" y2="72" stroke="#7bb274" stroke-width="3"/>
+      ${circ(20,88,10)}${circ(60,88,one)}</svg>`;
+    return `<div class="cherry">${svg}<div class="step">${q.a} を <span class="hl">10</span> と <span class="hl">${one}</span> に わける<br>10 − ${q.b} ＝ <b>${t}</b>　→　${t} ＋ ${one} ＝ <b>${q.ans}</b></div></div>`;
+  }
+}
+
+// 選択肢パッド：電卓配列で固定（7 8 9 / 4 5 6 / 1 2 3 / 0 10）
+const CALC_ORDER=[7,8,9,4,5,6,1,2,3,0,10];
+function buildPads(container,who){
+  const qEl=document.getElementById(who===1?'qBot':'qTop');
+  buildAnyPad(container,'pad',(n,b)=>answer(who,n,b),(e)=>showQ(qEl,(who===1)?qP1:qP2,e));
+}
+
+// ゲーム開始：両者に最初の問題
+function newRound(){
+  n1=0;n2=0;
+  nextFor(1);
+  nextFor(2);
+}
+
+// who のプレイヤーだけ次の問題へ
+function nextFor(who){
+  const q=makeQ();
+  if(who===1){
+    qP1=q;n1++;lock1=false;
+    showQ(document.getElementById('qBot'),q,'');
+    document.getElementById('sideBot').classList.remove('win');
+    buildPads(document.getElementById('padsBot'),1);
+  }else{
+    qP2=q;n2++;lock2=false;
+    showQ(document.getElementById('qTop'),q,'');
+    document.getElementById('sideTop').classList.remove('win');
+    buildPads(document.getElementById('padsTop'),2);
+  }
+  document.getElementById('qno').textContent='🍃 '+n2+'もん　🌸 '+n1+'もん';
+}
+
+function answer(who,n,btn){
+  if(paused)return;
+  if(who===1&&lock1)return;
+  if(who===2&&lock2)return;
+  const q=(who===1)?qP1:qP2;
+  if(who===1)recAnswer(q,n===q.ans,null);
+  if(n!==q.ans){
+    // まちがい：自分に重ダメージ（相手の点を+MISS）、同じ問題のままやり直し
+    if(btn){btn.classList.add('bad');setTimeout(()=>btn.classList.remove('bad'),300);}
+    if(who===1){s2+=MISS;showStamp('stampBot','ng','もういちど');}
+    else{s1+=MISS;showStamp('stampTop','ng','もういちど');}
+    render();
+    if(Math.abs(s2-s1)>=LEAD){lockAll();setTimeout(endGame,700);}
+    return;
+  }
+  // 正解：相手に10ダメージ（自分の点を+GAIN）、自分は次の問題へ
+  if(who===1){
+    s1+=GAIN;lock1=true;flashWin('sideBot');showStamp('stampBot','ok','せいかい！');
+  }else{
+    s2+=GAIN;lock2=true;flashWin('sideTop');showStamp('stampTop','ok','せいかい！');
+  }
+  render();
+  if(Math.abs(s2-s1)>=LEAD){lockAll();setTimeout(endGame,700);return;}
+  setTimeout(()=>nextFor(who),650);
+}
+
+function lockAll(){lock1=true;lock2=true;}
+
+function showStamp(id,type,txt){
+  const el=document.getElementById(id);
+  el.className='side-stamp '+type;el.textContent=txt;
+  void el.offsetWidth;el.classList.add('show');
+  setTimeout(()=>{el.classList.remove('show');},900);
+}
+
+function flashWin(id){
+  const el=document.getElementById(id);
+  el.classList.add('win');
+}
+
+function render(){
+  // 綱引き：得点差で結び目が動く。中央=互角、差±LEADで端に到達して決着
+  // s1=P1(下/リーフ)の点, s2=P2(上/チェリー)の点
+  const diff=s2-s1;                          // +ならP2優勢（左へ）
+  const pos=Math.max(0,Math.min(100,50+diff/LEAD*50)); // %
+  document.getElementById('knot').style.left=pos+'%';
+  document.getElementById('fill2').style.width=pos+'%';
+  document.getElementById('fill1').style.width=(100-pos)+'%';
+  // 端の数字＝各自のとった点
+  document.getElementById('numTop').textContent=s2;
+  document.getElementById('numBot').textContent=s1;
+}
+
+// ---- 開始 ----
+document.getElementById('start').onclick=()=>{
+  document.getElementById('home').style.display='none';
+  if(mode==='ai'){
+    startBattle();
+  }else if(mode==='endless'||mode==='time100'){
+    startSolo();
+  }else{
+    s1=0;s2=0;paused=false;
+    document.getElementById('battle').style.display='none';
+    document.getElementById('over').style.display='none';
+    render();
+    document.getElementById('game').style.display='flex';
+    newRound();
+  }
+};
+
+// ---- ストップ／やめる（人対人）----
+document.getElementById('pause').onclick=function(){
+  paused=!paused;
+  this.textContent=paused?'▶ さいかい':'⏸ ストップ';
+};
+document.getElementById('quit').onclick=()=>{
+  document.getElementById('game').style.display='none';
+  document.getElementById('home').style.display='flex';
+};
+
+// ---- 勝敗 ----
+function endGame(){
+  const p1win=s1>s2;
+  recSession({mode:'human',range,result:(p1win?'P1のかち':'P2のかち')+' '+s1+'-'+s2});
+  document.getElementById('crown').textContent=p1win?'🌸':'🍃';
+  document.getElementById('winTitle').textContent=(p1win?'プレイヤー1':'プレイヤー2')+' の かち！';
+  document.getElementById('finScore').innerHTML='プレイヤー1 <b>'+s1+'</b> てん ／ プレイヤー2 <b>'+s2+'</b> てん';
+  document.getElementById('over').style.display='flex';
+}
+document.getElementById('again').onclick=()=>{
+  document.getElementById('over').style.display='none';
+  document.getElementById('solo').style.display='none';
+  document.getElementById('start').click();
+};
+document.getElementById('toHome').onclick=()=>{
+  document.getElementById('over').style.display='none';
+  document.getElementById('game').style.display='none';
+  document.getElementById('battle').style.display='none';
+  document.getElementById('solo').style.display='none';
+  document.getElementById('home').style.display='flex';
+};
+
+/* ============================================================
+   対AIバトル（さくらんぼバトルの仕組みを移植）
+   HP300 / 速度ダメージ30・20・10＋ボーナス0・10・20
+   不正解 -5 / 防御ターン：先に正解で完全カット、間違えでAI2倍
+   10ターン or HP0 で終了
+   ============================================================ */
+const HP_MAX=300, MAX_TURN=10;
+const AI_CHAR=['🐣','🐰','😈','🐲','👹','👾'];
+const AI_NAME=['ひよこ','うさぎ','おに','ドラゴン','おにがみ','まおう'];
+let bP1,bP2,bTurn,bIsDefense,bCurQ,bAnswered,bStart,bTimerId,bAiId,bStats,bDuration,bTickId,bRevealPending=false;
+let bRevealTitle='', bDefNeed=1, bDefDone=0; // 正解表示の見出し／テストばんの必要正解数と達成数
+
+function startBattle(){
+  document.getElementById('game').style.display='none';
+  document.getElementById('solo').style.display='none';
+  document.getElementById('over').style.display='none';
+  bP1=HP_MAX;bP2=HP_MAX;bTurn=0;
+  bStats={correct:0,miss:0,shield:0,timeout:0};
+  bRevealPending=false;
+  document.getElementById('btReveal').classList.remove('show');
+  document.getElementById('btChar2').textContent=AI_CHAR[aiLevel];
+  document.getElementById('btName2').textContent=AI_NAME[aiLevel]+'AI';
+  document.getElementById('btP1').classList.remove('ko','attack','hit');
+  document.getElementById('btP2').classList.remove('ko','attack','hit');
+  renderBattleHP();
+  document.getElementById('battle').style.display='flex';
+  buildBtPads();
+  nextBattleTurn();
+}
+
+function renderBattleHP(){
+  const set=(barId,numId,hp)=>{
+    const bar=document.getElementById(barId);
+    bar.style.width=(Math.max(0,hp)/HP_MAX*100)+'%';
+    bar.classList.remove('mid','low');
+    if(hp<=HP_MAX*0.25)bar.classList.add('low');
+    else if(hp<=HP_MAX*0.5)bar.classList.add('mid');
+    document.getElementById(numId).textContent=Math.max(0,hp);
+  };
+  set('btHp1','btHpN1',bP1);
+  set('btHp2','btHpN2',bP2);
+}
+
+function buildBtPads(){
+  const c=document.getElementById('btPads');
+  buildAnyPad(c,'bt-pad',(n,b)=>btAnswer(n,b),(e)=>showQ(document.getElementById('btQ'),bCurQ,e));
+}
+function btPadReset(){const c=document.getElementById('btPads');if(c._reset)c._reset();}
+function setPadsEnabled(on){
+  document.querySelectorAll('.bt-pad').forEach(b=>b.classList.toggle('disabled',!on));
+}
+
+function nextBattleTurn(){
+  bTurn++;
+  if(bP1<=0||bP2<=0){return battleEnd();}
+  document.getElementById('btTurn').textContent=bTurn+' ターンめ';
+  bCurQ=makeQ();bAnswered=false;
+  showQ(document.getElementById('btQ'),bCurQ,'');btPadReset();
+  // 奇数ターン＝プレイヤー攻撃、偶数ターン＝AI攻撃（プレイヤー防御）
+  bIsDefense=(bTurn%2===0);
+  const card=document.getElementById('btQcard');
+  if(bIsDefense){
+    card.classList.add('defense');
+    document.getElementById('btTurnLbl').textContent='🛡️ ぼうぎょ';
+    document.getElementById('btHint').textContent='AIより さきに とけば ぼうぎょ！ まちがえると 2ばい';
+    document.getElementById('btBadge2').textContent='⚔️';
+    document.getElementById('btBadge2').classList.add('show');
+    document.getElementById('btBadge1').classList.remove('show');
+    if(defMode==='test'){
+      bDefNeed=TEST_DEF[aiLevel][1];bDefDone=0;
+      document.getElementById('btHint').textContent=TEST_DEF[aiLevel][0]+'びょう いないに '+bDefNeed+'もん とけば ぼうぎょ！ まちがえると 2ばい';
+      updateProg();
+    }
+  }else{
+    card.classList.remove('defense');
+    document.getElementById('btProg').textContent='';
+    document.getElementById('btTurnLbl').textContent='⚔️ こうげき';
+    document.getElementById('btHint').textContent='はやく とくほど ダメージ大！（'+PLAYER_LIMIT[aiLevel]+'びょう いない）';
+    document.getElementById('btBadge1').textContent='⚔️';
+    document.getElementById('btBadge1').classList.add('show');
+    document.getElementById('btBadge2').classList.remove('show');
+  }
+  setPadsEnabled(true);
+  bStart=Date.now();
+  clearTimeout(bTimerId);clearTimeout(bAiId);clearInterval(bTickId);
+  if(bIsDefense&&defMode==='test'){
+    // テストばん：制限時間は固定、その間に N もん正解で防御成功
+    bDuration=TEST_DEF[aiLevel][0]*1000;
+    bAiId=setTimeout(()=>{ if(!bAnswered) aiAttacks(); },bDuration);
+  }else if(bIsDefense){
+    // 防御ターン：AIの解答予定時刻までをゲージで可視化
+    const[lo,hi]=AI_TIME[aiLevel];
+    // 3回に1回くらい「チャンス！」＝AIの解答を遅らせて防御の猶予を作る
+    const isChance=(Math.random()<0.34);
+    if(isChance){
+      bDuration=(2.2+Math.random()*1.3)*1000; // 2.2〜3.5秒の猶予
+      document.getElementById('btHint').textContent='✨ チャンス！ いまなら ぼうぎょ できる！';
+    }else{
+      bDuration=(lo+Math.random()*(hi-lo))*1000;
+    }
+    bAiId=setTimeout(()=>{ if(!bAnswered) aiAttacks(); },bDuration);
+  }else{
+    // 攻撃ターン：難易度ごとの制限時間
+    bDuration=PLAYER_LIMIT[aiLevel]*1000;
+    bTimerId=setTimeout(()=>{ if(!bAnswered){bStats.timeout++;bRevealTitle='⏰ じかんぎれ！';btResolveAttack(0);} },bDuration);
+  }
+  startTimerBar();
+}
+
+function updateProg(){
+  const el=document.getElementById('btProg');
+  if(!(bIsDefense&&defMode==='test')){el.textContent='';return;}
+  el.textContent='🛡️ '+bDefDone+' / '+bDefNeed+' もん　'+'⭕'.repeat(bDefDone)+'⚪'.repeat(bDefNeed-bDefDone);
+}
+
+function startTimerBar(){
+  const bar=document.getElementById('btTimerBar');
+  const num=document.getElementById('btTimerNum');
+  bar.classList.remove('warn','danger');
+  bTickId=setInterval(()=>{
+    const elapsed=Date.now()-bStart;
+    const remain=Math.max(0,bDuration-elapsed);
+    const pct=remain/bDuration*100;
+    bar.style.width=pct+'%';
+    num.textContent=(remain/1000).toFixed(1);
+    bar.classList.toggle('warn',pct<=50&&pct>22);
+    bar.classList.toggle('danger',pct<=22);
+    if(remain<=0)clearInterval(bTickId);
+  },80);
+}
+function stopTimerBar(){clearInterval(bTickId);}
+
+function scheduleBtAI(){}
+
+// 速度ダメージ
+function speedDamage(sec){
+  let base=sec<=5?30:sec<=10?20:sec<=15?10:0;
+  const bonus=[0,10,20][Math.floor(Math.random()*3)];
+  return base>0?base+bonus:0;
+}
+
+function btAnswer(n,btn){
+  if(bAnswered)return;
+  recAnswer(bCurQ,n===bCurQ.ans,bIsDefense?null:(Date.now()-bStart)/1000);
+  if(n!==bCurQ.ans){
+    btn.classList.add('bad');setTimeout(()=>btn.classList.remove('bad'),300);
+    bStats.miss++;
+    if(bIsDefense){
+      // 防御中の誤答＝ペナルティ（AIダメージ2倍）→ ダメージ後に式と答えを表示
+      bAnswered=true;clearTimeout(bAiId);stopTimerBar();
+      flashBattle('penalty','💢 ペナルティ！ ダメージ2ばい');
+      const dmg=speedDamage(AI_TIME[aiLevel][0])*2;
+      bRevealTitle='💢 まちがえた…';bRevealPending=true;
+      setTimeout(()=>{ doAttack('p2',dmg,true); },800);
+    }else{
+      // 攻撃中の誤答＝自分に-5 → 式と答えを表示して、このターンは終わり（こうげき できず）
+      bAnswered=true;clearTimeout(bTimerId);stopTimerBar();setPadsEnabled(false);
+      flashBattle('retry','💦 まちがえた！ −5');
+      doSelfDamage(5);
+      bRevealTitle='💦 まちがえた…';
+      if(bP1<=0){setTimeout(battleEnd,800);}
+      else setTimeout(showReveal,900);
+    }
+    return;
+  }
+  // 正解（テストばんの防御：まだ必要数に達していなければ次の問題へ、タイマーは続行）
+  if(bIsDefense&&defMode==='test'){
+    bDefDone++;bStats.correct++;updateProg();
+    if(bDefDone<bDefNeed){
+      btn.style.background='#e3f0df';setTimeout(()=>btn.style.background='',200);
+      bCurQ=makeQ();showQ(document.getElementById('btQ'),bCurQ,'');btPadReset();
+      return;
+    }
+    bAnswered=true;clearTimeout(bAiId);stopTimerBar();
+    bStats.shield++;
+    flashBattle('guard','🛡️ ぼうぎょ せいこう！');
+    setTimeout(nextBattleTurn,1000);
+    return;
+  }
+  // 正解
+  bAnswered=true;bStats.correct++;
+  const sec=(Date.now()-bStart)/1000;
+  clearTimeout(bTimerId);clearTimeout(bAiId);stopTimerBar();
+  if(bIsDefense){
+    // AIより先に正解＝防御成功
+    bStats.shield++;
+    flashBattle('guard','🛡️ ぼうぎょ せいこう！');
+    setTimeout(nextBattleTurn,1000);
+  }else{
+    flashBattle('atk','⚔️ こうげき せいこう！');
+    setTimeout(()=>{ btResolveAttack(speedDamage(sec)); },700);
+  }
+}
+
+function btResolveAttack(dmg){
+  bAnswered=true;
+  if(dmg>0)doAttack('p1',dmg,false);
+  else setTimeout(showReveal,800); // 時間切れ：正解を見せてタップ待ち
+}
+
+function aiAttacks(){
+  bAnswered=true;stopTimerBar();
+  const[lo]=AI_TIME[aiLevel];
+  const dmg=speedDamage(lo); // AIは自分の速度帯でダメージ
+  bRevealPending=true;bRevealTitle='まもれなかった…'; // 防御失敗：ダメージ後に正解を見せてタップ待ち
+  doAttack('p2',dmg,false);
+}
+
+// attacker:'p1'(くま)→p2へ / 'p2'(AI)→p1へ。penaltyはペナルティ演出済み
+function doAttack(attacker,dmg,penalty){
+  setPadsEnabled(false);
+  const atkEl=document.getElementById(attacker==='p1'?'btP1':'btP2');
+  const defEl=document.getElementById(attacker==='p1'?'btP2':'btP1');
+  atkEl.classList.add('attack');
+  setTimeout(()=>atkEl.classList.remove('attack'),350);
+  setTimeout(()=>{
+    defEl.classList.add('hit');
+    setTimeout(()=>defEl.classList.remove('hit'),400);
+    showDmg(defEl,dmg,penalty);
+    if(attacker==='p1')bP2-=dmg; else bP1-=dmg;
+    renderBattleHP();
+    if(bP1<=0||bP2<=0){bRevealPending=false;setTimeout(battleEnd,800);}
+    else if(bRevealPending){bRevealPending=false;setTimeout(showReveal,800);}
+    else setTimeout(nextBattleTurn,1000);
+  },300);
+}
+
+function doSelfDamage(d){
+  bP1-=d;
+  const el=document.getElementById('btP1');
+  el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),400);
+  showDmg(el,d,false);
+  renderBattleHP();
+}
+
+function showDmg(el,dmg,penalty){
+  const p=document.createElement('div');
+  p.className='dmg-pop';
+  p.textContent='-'+dmg+(penalty?' ×2!':'');
+  el.appendChild(p);
+  setTimeout(()=>p.remove(),1000);
+}
+
+function flashBattle(type,msg){
+  const f=document.getElementById('btFlash');
+  f.className='bt-flash '+type;f.textContent=msg;
+  void f.offsetWidth;f.classList.add('show');
+  setTimeout(()=>f.classList.remove('show'),900);
+}
+
+// 防御失敗・時間切れ時：正解を見せてタップ待ち
+function showReveal(){
+  document.getElementById('btRevealMsg').textContent=bRevealTitle||(bIsDefense?'まもれなかった…':'じかんぎれ！');
+  document.getElementById('btRevealQ').textContent=qText(bCurQ);
+  document.getElementById('btRevealAns').textContent=bCurQ.ans;
+  document.getElementById('btRevealCherry').innerHTML=cherryHTML(bCurQ);
+  document.getElementById('btReveal').classList.add('show');
+}
+document.getElementById('btRevealNext').onclick=()=>{
+  document.getElementById('btReveal').classList.remove('show');
+  nextBattleTurn();
+};
+
+/* ============================================================
+   ソロモード：エンドレス（まちがえるまで）／100びょう（なんもん とけるか）
+   どちらも 1もん まちがえたら しゅうりょう。式と答えを結果に表示
+   ============================================================ */
+const SOLO_TIME=100;      // 100びょうモードの合計時間
+const ENDLESS_PER_Q=10;   // エンドレス：1問あたりの制限時間（びょう）
+let soCount=0,soQ=null,soOn=false,soStart=0,soTick=null,soQStart=0;
+function startSolo(){
+  document.getElementById('game').style.display='none';
+  document.getElementById('battle').style.display='none';
+  document.getElementById('over').style.display='none';
+  soCount=0;soOn=true;
+  const t100=(mode==='time100');
+  document.getElementById('soMode').textContent=t100?'⏱️ 100びょう チャレンジ':'♾️ エンドレス';
+  document.getElementById('soLbl').textContent=t100?'100びょうで なんもん とける？':'1もん '+ENDLESS_PER_Q+'びょう・まちがえるまで つづく！';
+  document.getElementById('soSub').textContent='さいこう '+(t100?R.best.time100:R.best.endless)+' もん';
+  document.getElementById('soHint').textContent=t100?'1もん まちがえたら しゅうりょう':'まちがえるか、'+ENDLESS_PER_Q+'びょう すぎたら しゅうりょう';
+  document.getElementById('soTimerWrap').style.display='flex';
+  document.getElementById('soCount').textContent='0';
+  const c=document.getElementById('soPads');c.innerHTML='';
+  buildAnyPad(c,'bt-pad',(n,b)=>soAnswer(n,b),(e)=>showQ(document.getElementById('soQ'),soQ,e));
+  document.getElementById('solo').style.display='flex';
+  soNext();
+  clearInterval(soTick);
+  if(t100){
+    soStart=Date.now();
+    const bar=document.getElementById('soTimerBar'),num=document.getElementById('soTimerNum');
+    bar.classList.remove('warn','danger');bar.style.width='100%';
+    soTick=setInterval(()=>{
+      const remain=Math.max(0,SOLO_TIME*1000-(Date.now()-soStart));
+      const pct=remain/(SOLO_TIME*1000)*100;
+      bar.style.width=pct+'%';num.textContent=(remain/1000).toFixed(1);
+      bar.classList.toggle('warn',pct<=50&&pct>22);bar.classList.toggle('danger',pct<=22);
+      if(remain<=0){clearInterval(soTick);soEnd('⏰ じかんぎれ！',null);}
+    },80);
+  }else{
+    // エンドレス：1問ごとに ENDLESS_PER_Q 秒。soQStart は soNext() で問題ごとにリセットされる
+    const bar=document.getElementById('soTimerBar'),num=document.getElementById('soTimerNum');
+    soTick=setInterval(()=>{
+      if(!soOn)return;
+      const remain=Math.max(0,ENDLESS_PER_Q*1000-(Date.now()-soQStart));
+      const pct=remain/(ENDLESS_PER_Q*1000)*100;
+      bar.style.width=pct+'%';num.textContent=(remain/1000).toFixed(1);
+      bar.classList.toggle('warn',pct<=50&&pct>22);bar.classList.toggle('danger',pct<=22);
+      if(remain<=0){clearInterval(soTick);recAnswer(soQ,false,null);soEnd('⏰ じかんぎれ！',soQ);}
+    },80);
+  }
+}
+function soNext(){soQ=makeQ();soQStart=Date.now();showQ(document.getElementById('soQ'),soQ,'');const c=document.getElementById('soPads');if(c._reset)c._reset();}
+function soAnswer(n,btn){
+  if(!soOn)return;
+  recAnswer(soQ,n===soQ.ans,(Date.now()-soQStart)/1000);
+  if(n!==soQ.ans){
+    btn.classList.add('bad');setTimeout(()=>btn.classList.remove('bad'),300);
+    soEnd('💦 まちがえた…',soQ);return;
+  }
+  soCount++;document.getElementById('soCount').textContent=soCount;
+  btn.style.background='#e3f0df';setTimeout(()=>btn.style.background='',200);
+  soNext();
+}
+function soEnd(title,wrongQ){
+  soOn=false;clearInterval(soTick);
+  document.querySelectorAll('#soPads .bt-pad').forEach(b=>b.classList.add('disabled'));
+  const key=(mode==='time100')?'time100':'endless';
+  const isBest=soCount>R.best[key];if(isBest){R.best[key]=soCount;}
+  recSession({mode:key,range,result:soCount+'もん'+(isBest?' 👑':'')+(wrongQ?'（'+qText(wrongQ)+'でミス）':'')});
+  document.getElementById('crown').textContent=isBest&&soCount>0?'👑':(wrongQ?'💦':'⏰');
+  document.getElementById('winTitle').textContent=soCount+' もん せいかい！';
+  document.getElementById('finScore').innerHTML=title+(isBest&&soCount>0?'　✨ さいこう きろく！':'')+
+    (wrongQ?'<br>せいかいは <b style="font-family:Georgia,serif;font-size:26px;">'+qText(wrongQ)+' ＝ '+wrongQ.ans+'</b>'+cherryHTML(wrongQ):'');
+  setTimeout(()=>{document.getElementById('over').style.display='flex';},600);
+}
+document.getElementById('soQuit').onclick=()=>{
+  soOn=false;clearInterval(soTick);
+  document.getElementById('solo').style.display='none';
+  document.getElementById('home').style.display='flex';
+};
+
+function battleEnd(){
+  clearTimeout(bTimerId);clearTimeout(bAiId);stopTimerBar();
+  setPadsEnabled(false);
+  const p1win=bP1>bP2, draw=bP1===bP2;
+  if(!draw){if(p1win)R.ai.w[aiLevel]++;else R.ai.l[aiLevel]++;}
+  recSession({mode:'ai',lvl:aiLevel,range,result:(draw?'ひきわけ':p1win?'かち':'まけ')+`　⭕${bStats.correct} ❌${bStats.miss} ⏰${bStats.timeout}`+(defMode==='test'?' 🧪':'')});
+  if(bP1<=0)document.getElementById('btP1').classList.add('ko');
+  if(bP2<=0)document.getElementById('btP2').classList.add('ko');
+  document.getElementById('crown').textContent=draw?'🤝':(p1win?'🐻':AI_CHAR[aiLevel]);
+  document.getElementById('winTitle').textContent=draw?'ひきわけ！':((p1win?'くまさん':AI_NAME[aiLevel]+'AI')+' の かち！');
+  document.getElementById('finScore').innerHTML=
+    '🐻 のこりHP <b>'+Math.max(0,bP1)+'</b> ／ '+AI_CHAR[aiLevel]+' のこりHP <b>'+Math.max(0,bP2)+'</b>'+
+    '<br><span style="font-size:13px;opacity:.7;">⭕ せいかい '+bStats.correct+
+    '　🛡️ ぼうぎょ '+bStats.shield+'　❌ ミス '+bStats.miss+'　⏰ じかんぎれ '+bStats.timeout+'</span>';
+  document.getElementById('over').style.display='flex';
+}
+document.getElementById('btQuit').onclick=()=>{
+  clearTimeout(bTimerId);clearTimeout(bAiId);stopTimerBar();
+  document.getElementById('btReveal').classList.remove('show');bRevealPending=false;
+  document.getElementById('battle').style.display='none';
+  document.getElementById('home').style.display='flex';
+};
+</script>
+<script src="../home-btn.js"></script>
+</body>
+</html>
