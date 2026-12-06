@@ -1,6 +1,6 @@
 // あそびば オフライン用サービスワーカー
 // アプリを更新したら VERSION を変える → 次にネットにつながったとき自動で新しい版に入れかわる
-const VERSION = '2026-12-06-2';
+const VERSION = '2026-12-06-3';
 const CACHE = 'asobiba-' + VERSION;
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'version.txt', 'home-btn.js',
