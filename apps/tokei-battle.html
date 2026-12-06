@@ -1013,7 +1013,7 @@ function nextDrill(){
 function drillAnswer(i, btn){
   if(S.locked) return;
   var c = S.q.choices[i]; S.locked = true;
-  if(c.correct){ S.correct++; btn.classList.add('ok'); setMsg('せいかい！'); sndOk(); lockAll($('#qChoices')); showOverlay('せいかい！', nextDrill, {ok: true, auto: 1500}); }
+  if(c.correct){ S.correct++; $('#gameInfo').textContent = 'もんだい ' + S.qIndex + ' / ' + QTOTAL + '　○ ' + S.correct; btn.classList.add('ok'); setMsg('せいかい！'); sndOk(); lockAll($('#qChoices')); showOverlay('せいかい！', nextDrill, {ok: true, auto: 1500}); }
   else { btn.classList.add('ng'); setMsg('おしい… こたえは ' + timeLabel(S.q.ansH, S.q.ansM) + ansNum()); sndNg(); markCorrect($('#qChoices')); lockAll($('#qChoices')); setTimeout(nextDrill, 1800); }
 }
 function endDrill(){

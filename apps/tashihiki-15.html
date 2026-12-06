@@ -1071,7 +1071,9 @@ const TENKEY=[7,8,9,4,5,6,1,2,3,'C',0,'OK'];
 // そのあとに くる click は むし する（2かい はんのう しないように）。キーボードの Enter など click だけ くるときは click で うごく。
 function fastTap(b,fn){let t=0;
   b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(b.classList.contains('disabled'))return;e.preventDefault();t=Date.now();b.classList.add('press');setTimeout(()=>b.classList.remove('press'),120);fn();});
-  b.addEventListener('click',e=>{if(Date.now()-t<800)return;fn();});}
+  // ゆびや マウスの click は pointerdown で もう こたえているので むし（ながおしで ボタンが いれかわっても 2かい こたえない）。
+  // キーボードの Enter など（e.detail===0）だけ click で うごかす。
+  b.addEventListener('click',e=>{if(e.detail!==0||Date.now()-t<800)return;fn();});}
 function buildAnyPad(container,cls,onAnswer,onEntry){
   container.innerHTML='';
   if(!useTenkey()){
