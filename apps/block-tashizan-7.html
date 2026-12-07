@@ -45,6 +45,8 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 .game{border-radius:999px;background:var(--paper);padding:min(1.3vh,11px) min(3.4vw,20px);font-size:min(2.5vh,4.2vw,22px);white-space:nowrap;
   box-shadow:0 3px 0 rgba(91,70,54,.15);border:3px solid transparent;}
 .game.sel{border-color:var(--gold);background:#fff3cf;font-weight:bold;}
+.game.press{transform:translateY(3px);box-shadow:0 0 0 rgba(91,70,54,.15);}
+.mode.press{transform:translateY(4px);box-shadow:0 2px 0 rgba(91,70,54,.18);transition:none;}
 .modes{display:grid;grid-template-columns:repeat(2,auto);gap:min(1.6vh,14px) min(3vw,24px);justify-content:center;}
 .mode{width:min(42vw,34vh,300px);padding:min(1.5vh,14px) 6px;border-radius:28px;background:var(--paper);
   box-shadow:0 6px 0 rgba(91,70,54,.18),0 10px 24px rgba(91,70,54,.10);display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .1s;}
@@ -749,7 +751,7 @@ function tlim(){const x=S.qv==='saku'?5:S.qv==='soroban'?3:0;return (S.mode==='a
 function setGame(g){S.game=g;SAVE.game=g;save();
   document.querySelectorAll('.game[data-g]').forEach(b=>b.classList.toggle('sel',b.dataset.g===g));
   $('#gdesc').textContent=GDESC[g];}
-function setView(v){S.view=v;SAVE.view=v;save();document.querySelectorAll('.view').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));}
+function setView(v){S.view=v;SAVE.view=v;document.querySelectorAll('.view').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));setTimeout(save,0);}
 function stkHTML(i,kira,cnt){return '<div class="stk'+(kira?' kira':'')+'">'+STK[i]+(cnt>1?'<span class="cnt">×'+cnt+'</span>':'')+'</div>';}
 function ownCount(){return Object.keys(allStk()).length;}
 function updBookBtn(){$('#btnBook').textContent='シールちょう（'+ownCount()+'/'+STK.length+'）';}
@@ -1206,7 +1208,12 @@ function toTitle(){token++;show('title');updBookBtn();demoStart();}
     b.addEventListener('pointerdown',e=>{e.preventDefault();pressFx(b);unlock();press(k);});pad.appendChild(b);});
 })();
 document.querySelectorAll('.game[data-g]').forEach(b=>b.addEventListener('click',()=>{snd('tap');setGame(b.dataset.g);}));
-document.querySelectorAll('.view').forEach(b=>b.addEventListener('click',()=>{snd('tap');setView(b.dataset.v);}));
+// v7：やりかた（ブロック・そろばん・さくらんぼ）は ゆびが ふれた しゅんかんに えらぶ（click は ゆびを はなすまで こない）
+document.querySelectorAll('.view').forEach(b=>{let t=0;
+  b.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();t=Date.now();pressFx(b);unlock();if(S.view!==b.dataset.v){setView(b.dataset.v);snd('tap');}});
+  b.addEventListener('click',()=>{if(Date.now()-t<800)return;snd('tap');setView(b.dataset.v);});});
+// v7：はじめる ボタンも おした しゅんかんに へこむ
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('pointerdown',()=>pressFx(b),{passive:true}));
 $('#sC').addEventListener('pointerdown',e=>{e.preventDefault();pressFx(e.currentTarget);unlock();press('C');});
 $('#sOK').addEventListener('pointerdown',e=>{e.preventDefault();pressFx(e.currentTarget);unlock();press('OK');});
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{snd('pon');start(b.dataset.mode);}));
