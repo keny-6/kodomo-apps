@@ -201,7 +201,7 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 /* v11：よこむきの シールちょうは 8れつ×3だんで おおきく */
 @media (orientation:landscape){#bookgrid{grid-template-columns:repeat(8,1fr);max-width:1100px;--ms:min(17vh,9.5vw,118px);flex:0 0 auto;margin:auto 0;}}
 /* v11：🏠もどる ボタン（ひだりうえ）と「← もどる」が かさならないように */
-#bookhd,#palshd,#roomhd,#needhd{padding-left:64px;box-sizing:border-box;}
+#hd,#bookhd,#palshd,#roomhd,#needhd{padding-left:64px;box-sizing:border-box;}
 #demo{display:none;}
 /* ---------- やりかた ---------- */
 .views{display:flex;gap:min(2vw,12px);}
@@ -235,6 +235,8 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 #saku svg{position:absolute;left:0;top:0;width:7.6em;height:4em;overflow:visible;pointer-events:none;}
 .fld{position:absolute;display:flex;align-items:center;justify-content:center;background:var(--paper);border:.06em solid var(--line);cursor:pointer;}
 .fld.ch{width:1.25em;height:1.25em;border-radius:50%;top:2.45em;background:#fff5f6;border-color:#f3a9b7;}
+/* v11：ひきざんの さくらんぼは ２つの まるが かさならないように すこし はなし、ひだりに よゆう */
+#saku.hiki{margin-left:.3em;}
 .fld.act{border-color:var(--gold);box-shadow:0 0 0 .09em rgba(233,185,73,.55);}
 .fld.empty{color:#d5c6b0;}
 .fld.ok{border-color:var(--leaf);background:#eef8ec;}
@@ -296,17 +298,24 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 .want .hb{font-size:.8em;opacity:.65;}
 /* しんかの えんしゅつ */
 #evo{position:fixed;inset:0;z-index:50;display:none;overflow:hidden;color:#fff;text-align:center;
-  background:radial-gradient(circle at 50% 42%,#4a3577 0%,#241a40 55%,#120c22 100%);}
+  background:radial-gradient(circle at 50% 42%,#fff1c2 0%,#ffd6e6 50%,#b8dcff 100%);}
+/* v11：はいけいを あかるく。もじは こい いろに */
+#evo .t1,#evo .m{color:#5b4636;text-shadow:0 1px 0 rgba(255,255,255,.8);}
+#evo .dot{filter:drop-shadow(0 0 3px #ffb020);}
+#evo b{color:#ff6a2f!important;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 12px rgba(255,255,255,.95),0 3px 0 #c0471b!important;}
+#evo.final b{color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 2px 0 #7a4aa0) drop-shadow(0 0 6px #fff)!important;}
+#evo .ring{border-color:#ffd23f;}
+#evo .pet .w svg{filter:brightness(0) invert(1) drop-shadow(0 0 10px #ffb020) drop-shadow(0 0 26px #ff9a3d)!important;}
 #evo.on{display:block;animation:evoIn .4s ease-out;}
 @keyframes evoIn{from{opacity:0}to{opacity:1}}
 #evo .stg{position:absolute;left:50%;top:42%;width:min(62vmin,440px);height:min(62vmin,440px);transform:translate(-50%,-50%);}
 #evo .rays{position:absolute;inset:-40%;border-radius:50%;opacity:0;
-  background:repeating-conic-gradient(rgba(255,240,180,.38) 0 7deg,rgba(255,240,180,0) 7deg 20deg);
+  background:repeating-conic-gradient(rgba(255,190,60,.42) 0 7deg,rgba(255,240,180,0) 7deg 20deg);
   -webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);
   transition:opacity .8s;animation:spin 7s linear infinite;}
 #evo.charge .rays{opacity:.7;}
 /* v9：きわみ（さいごの しんか）は にじいろ */
-#evo.final{background:radial-gradient(circle at 50% 42%,#7a3f8f 0%,#2a1650 55%,#0b0618 100%);}
+#evo.final{background:radial-gradient(circle at 50% 42%,#fff6c8 0%,#ffc8ea 45%,#c6b8ff 80%,#9fd8ff 100%);}
 #evo.final .rays{background:repeating-conic-gradient(#ff6b6b 0 6deg,transparent 6deg 12deg,#ffd23f 12deg 18deg,transparent 18deg 24deg,#5ee08f 24deg 30deg,transparent 30deg 36deg,#5ec2ef 36deg 42deg,transparent 42deg 48deg,#b38cff 48deg 54deg,transparent 54deg 60deg)!important;opacity:.85;}
 #evo.final b{background:linear-gradient(90deg,#ff6b6b,#ffd23f,#5ee08f,#5ec2ef,#b38cff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px rgba(255,255,255,.7));}
 .mode.chal{grid-column:1 / -1;width:auto;background:linear-gradient(135deg,#fff3cf,#ffe1ec,#e8f4ff);flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:.8em;}
@@ -352,7 +361,7 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 #nlegend{max-width:1000px;font-size:min(2vh,3.4vw,16px);opacity:.8;text-align:center;}
 @media (max-width:620px){#ntab td.pn small{display:none;}}
 #evo.done .rays{opacity:1;animation-duration:12s;
-  background:repeating-conic-gradient(rgba(255,200,120,.55) 0 6deg,rgba(255,255,255,0) 6deg 15deg,rgba(150,220,255,.5) 15deg 21deg,rgba(255,255,255,0) 21deg 30deg);}
+  background:repeating-conic-gradient(rgba(255,170,60,.5) 0 6deg,rgba(255,255,255,0) 6deg 15deg,rgba(90,170,255,.45) 15deg 21deg,rgba(255,255,255,0) 21deg 30deg);}
 @keyframes spin{to{transform:rotate(360deg)}}
 #evo .pet{position:absolute;inset:14%;display:flex;align-items:center;justify-content:center;}
 #evo .pet svg{width:100%;height:100%;overflow:visible;}
@@ -383,7 +392,7 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 #evo b{font-size:min(6vh,10vw,56px);color:#ffe38a;letter-spacing:.08em;text-shadow:0 0 16px rgba(255,200,80,.9),0 3px 0 #b8860b;animation:pop .5s;}
 #evo .m{font-size:min(2.8vh,4.6vw,24px);}
 #evo .jb{animation:evoIn .5s;}
-#evo .skip{position:absolute;right:14px;top:calc(10px + env(safe-area-inset-top));font-size:14px;opacity:.6;background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:6px 12px;}
+#evo .skip{position:absolute;right:14px;top:calc(10px + env(safe-area-inset-top));font-size:14px;opacity:.8;background:rgba(255,255,255,.7);color:#5b4636;border-radius:999px;padding:6px 12px;}
 .fly{position:fixed;z-index:40;font-size:34px;line-height:1;pointer-events:none;}
 #rcards{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;font-size:min(2.8vh,4.6vw,24px);}
 #rcards .ce{font-size:1.4em;display:inline-block;animation:pop .5s;}
@@ -913,9 +922,9 @@ function buildStage(a,b){
     const U=Math.max(16,Math.min(r.height/4.4,r.width/8.2,120));
     if(isHiki()){
       st.innerHTML='<div id="saku" class="hiki" style="font-size:'+U.toFixed(1)+'px"><svg viewBox="0 0 7.6 4">'
-        +'<path d="M1.2 1.4L.6 2.5M1.2 1.4L1.8 2.5" stroke="#7bb274" stroke-width=".08" fill="none" stroke-linecap="round"/></svg>'
+        +'<path d="M1.2 1.4L.55 2.5M1.2 1.4L1.85 2.5" stroke="#7bb274" stroke-width=".08" fill="none" stroke-linecap="round"/></svg>'
         +'<span class="g na" style="left:.6em">'+a+'</span><span class="g" style="left:1.8em">－</span><span class="g nb" style="left:3em">'+b+'</span><span class="g" style="left:4.2em">＝</span>'
-        +'<span class="fld" id="sAns" data-f="ans"></span><span class="fld ch fix" id="sC1" style="left:-.025em">10</span><span class="fld ch" id="sC2" data-f="c2" style="left:1.175em"></span>'
+        +'<span class="fld" id="sAns" data-f="ans"></span><span class="fld ch fix" id="sC1" style="left:-.1em">10</span><span class="fld ch" id="sC2" data-f="c2" style="left:1.3em"></span>'
         +'<span id="sTen" style="left:4.4em;top:4.6em"></span></div>';
       st.querySelectorAll('.fld[data-f]').forEach(el=>el.addEventListener('pointerdown',e=>{e.preventDefault();unlock();if(S.judged)return;snd('tap');S.act=el.dataset.f;renderInput();}));
       return;
@@ -1040,7 +1049,8 @@ function judge(){
   if(ok)S.correct++;else S.miss.push([a,b,sum,hk?'-':'+']);
   // v6：どの あそびでも れんぞく せいかい と はやさの めあて（1もん ★3 の じかん）を かぞえる
   S.run=ok?S.run+1:0;S.maxRun=Math.max(S.maxRun,S.run);S.tgoal+=tlim()[0];
-  if(SECM.includes(S.mode)){const r=SAVE.sec.r[S.mode];r.run=ok?(r.run||0)+1:0;if(r.run>(r.top||0))r.top=r.run;}
+  // v11：1もん ごとに ほぞん（とちゅうで やめても まるが きえない）
+  if(SECM.includes(S.mode)){const r=SAVE.sec.r[S.mode];r.run=ok?(r.run||0)+1:0;if(r.run>(r.top||0))r.top=r.run;save();}
   const ae=S.qv==='saku'?$('#sAns'):$('#ans');ae.classList.remove('act','empty');ae.classList.add(ansOk?'ok':'ng');
   if(S.qv==='saku')(hk?['#sC2']:['#sC1','#sC2']).forEach(q=>{const e=$(q);e.classList.remove('act','empty');e.classList.add(chOk?'ok':'ng');});
   $('#score').textContent='○ '+S.correct;
