@@ -175,7 +175,16 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 #rextra{font-size:min(3.4vh,5.4vw,32px);white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:8px;}
 #rextra b{color:var(--cherry);font-size:1.4em;}
 #rextra small{font-size:.65em;opacity:.7;}
-.rtime{font-size:.85em;margin-top:4px;}
+#goals{display:grid;grid-template-columns:auto auto auto auto auto;align-items:center;gap:6px 14px;margin-top:4px;font-size:.6em;
+  background:var(--paper);border-radius:16px;padding:8px 16px;box-shadow:0 2px 0 rgba(91,70,54,.12);text-align:left;}
+.gl{display:contents;}
+.gl b{font-size:1.3em!important;color:var(--ink)!important;text-align:right;}
+.gl .gm{opacity:.65;font-size:.85em;}
+.gl .gk{text-align:center;border-radius:999px;padding:2px 10px;background:#f1e7d8;color:#a08a75;font-weight:bold;}
+.gl.ok .gk{background:var(--leaf);color:#fff;}
+@media (max-width:560px){#goals{grid-template-columns:auto auto auto auto;gap:4px 8px;padding:6px 10px;}.gl .gm{display:none;}}
+#rextra .rbest{font-size:.55em;}
+@media (max-width:560px){.gl{grid-template-columns:1.4em 1fr auto;}.gl .gm{grid-column:2;}.gl .gk{grid-column:3;}}
 #rextra .stk{--ms:min(18vh,34vw,170px);animation:pop .6s;}
 #rmiss{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px;font-size:min(2.5vh,4.2vw,22px);}
 #rmiss .chip{background:var(--paper);border-radius:14px;padding:5px 12px;box-shadow:0 2px 0 rgba(91,70,54,.12);white-space:nowrap;}
@@ -310,7 +319,7 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 (function(){
 'use strict';
 const $=s=>document.querySelector(s);
-const N=10, MON_HP=8;
+const N=10, MON_HP=8, RUN_GOAL=5;
 const STK=['🐶','🐱','🐰','🐼','🦁','🐧','🐬','🦄','🦖','🐢','🦋','🐝','🍓','🍉','🍩','🍦','🍙','🚀','🚗','🚂','⚽','🎈','🌈','⭐'];
 const GDESC={combo:'つづけて せいかいして きろくを のばそう',sticker:'🎁 10もん やると シールが もらえるよ　⏱ じかんも はかるよ',
   star:'はやく こたえると ほしが たくさん',monster:'せいかいして モンスターを たおそう'};
@@ -606,7 +615,7 @@ function makeList(mode){
 
 /* ================= がめん ================= */
 const S={mode:null,game:SAVE.game,list:[],i:0,correct:0,miss:[],input:'',judged:false,st:null,
-  combo:0,maxCombo:0,stars:0,tsum:0,hp:MON_HP,t0:0,bookFrom:'title',
+  combo:0,maxCombo:0,stars:0,tsum:0,tgoal:0,run:0,maxRun:0,hp:MON_HP,t0:0,bookFrom:'title',
   view:SAVE.view,qv:'block',f:{c1:'',c2:'',ans:''},act:'ans',soro:0};
 const stageB=new Board($('#stage'));
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));}
@@ -621,7 +630,7 @@ function ownCount(){return Object.keys(SAVE.stk).length;}
 function updBookBtn(){$('#btnBook').textContent='シールちょう（'+ownCount()+'/'+STK.length+'）';}
 
 function start(mode){
-  S.mode=mode;S.list=makeList(mode);S.i=0;S.correct=0;S.tsum=0;S.miss=[];S.combo=0;S.maxCombo=0;S.stars=0;S.hp=MON_HP;
+  S.mode=mode;S.list=makeList(mode);S.i=0;S.correct=0;S.tsum=0;S.tgoal=0;S.run=0;S.maxRun=0;S.miss=[];S.combo=0;S.maxCombo=0;S.stars=0;S.hp=MON_HP;
   const gx=$('#gx');
   if(S.game==='combo')gx.innerHTML='<div class="gxc"><small>れんぞく</small><b id="cmb">0</b></div>';
   else if(S.game==='sticker')gx.innerHTML='<div class="stk q">？</div>';
@@ -807,6 +816,8 @@ function judge(){
   if(S.qv==='saku'){const x=+S.f.c1,y=+S.f.c2;chOk=hk?(y===rest):((x===need&&y===rest)||(x===rest&&y===need));}
   const ok=ansOk&&chOk;
   if(ok)S.correct++;else S.miss.push([a,b,sum]);
+  // v6：どの あそびでも れんぞく せいかい と はやさの めあて（1もん ★3 の じかん）を かぞえる
+  S.run=ok?S.run+1:0;S.maxRun=Math.max(S.maxRun,S.run);S.tgoal+=tlim()[0];
   const ae=S.qv==='saku'?$('#sAns'):$('#ans');ae.classList.remove('act','empty');ae.classList.add(ansOk?'ok':'ng');
   if(S.qv==='saku')(hk?['#sC2']:['#sC1','#sC2']).forEach(q=>{const e=$(q);e.classList.remove('act','empty');e.classList.add(chOk?'ok':'ng');});
   $('#score').textContent='○ '+S.correct;
@@ -855,7 +866,12 @@ function showResult(){
   // v6：どの あそびでも かかった じかんを だす（こたえを かんがえて いた じかんの ごうけい。ブロックの うごきを みている じかんは いれない）
   const sec=Math.round(S.tsum), tk='time_'+S.mode, oldT=SAVE.best[tk]||0, newT=(c===N)&&(!oldT||sec<oldT);
   if(newT)SAVE.best[tk]=sec;
-  const tex='<div class="rtime">⏱ <b>'+fmtT(sec)+'</b>'+(newT?' <small>🎉 じこベスト！</small>':oldT?' <small>（ぜんもん せいかいの ベスト '+fmtT(oldT)+'）</small>':'')+'</div>';
+  const goal=Math.round(S.tgoal), spOk=sec<=goal, runOk=S.maxRun>=RUN_GOAL;
+  const row=(ic,lab,val,ok,mea)=>'<div class="gl'+(ok?' ok':'')+'"><span class="gi">'+ic+'</span><span class="gn">'+lab+'</span><b>'+val+'</b><span class="gm">めあて '+mea+'</span><span class="gk">'+(ok?'✅ できた！':'まだ')+'</span></div>';
+  const tex='<div id="goals">'
+    +row('⚡','はやさ',fmtT(sec),spOk,fmtT(goal)+' いない')
+    +row('🔥','れんぞく',S.maxRun+'もん',runOk,RUN_GOAL+'もん')
+    +'</div><small class="rbest">'+(newT?'🎉 ぜんもん せいかいの じこベスト！':oldT?'ぜんもん せいかいの ベスト '+fmtT(oldT):'')+'</small>';
   if(S.game==='combo'){
     const old=SAVE.best[bk]||0, rec=S.maxCombo>old;if(rec)SAVE.best[bk]=S.maxCombo;
     ex='<div>さいこう <b>'+S.maxCombo+'</b> れんぞく</div>'+(rec&&S.maxCombo>0?'<small>🎉 しんきろく！</small>':'<small>いままでの きろく：'+old+' れんぞく</small>');
