@@ -1144,8 +1144,8 @@ const SECE={ari:'⏫',hari:'⏬',mix:'🔀'};
 function secDots(){return SECM.map(m=>{const r=Math.min(20,secTop(m));let h='';for(let i=0;i<20;i++)h+='<i class="'+(i<r?'on':'')+'"></i>';return '<div class="want sr"><span class="e">'+SECE[m]+'</span><span class="sdt">'+h+'</span></div>';}).join('');}
 const pnm=(p,s)=>p.secret&&s===0?'？？？':p.n;
 // v10：6だん。さいごの だんの なまえは LASTN を かえれば ぜんぶ かわる
-const LASTN='きわみ';
-const BN=['たまご','こども','おとな','さいきょう','でんせつ',LASTN];
+const LASTN='でんせつ';
+const BN=['たまご','こども','おとな','さいきょう','おおさま',LASTN];
 const TOP=5; // いちばん うえの だんかい
 // v10：でんせつ → きわみ は じぶんの カード×10・きんの👑×2・ぎんの👑×3・🎁×5
 // がんばりパンダは 🎁だけで そだつ かわりに たくさん いる（ほかの なかまの ２〜３ばい）
@@ -1263,7 +1263,7 @@ function renderPals(){
     return '<button class="pal'+(want?' on':PSEL?' dim':'')+'" data-pal="'+p.k+'"><div class="ph">'+pSVG(p.k,st.s,76)+'<div class="nm">'+pnm(p,st.s)+'<small>いま：'+BN[st.s]+'</small>'
       +'<div class="pstg">'+[0,1,2,3,4,5].map(i=>'<span style="opacity:'+(i<=st.s?1:.3)+'">'+(p.secret&&i>st.s?'<span style="display:inline-block;width:22px;text-align:center">？</span>':pSVG(p.k,i,22))+'</span>').join('›')+'</div></div></div>'
       +(p.secret?(st.s<TOP?'<div class="want">✨ '+(st.s===0?'どうしたら かえるのかな…？':'どうしたら しんか するのかな…？')+'</div>'+secDots():wantHTML(st,box)):(st.nd?'<small>「'+BN[st.s+1]+'」に なるのに ほしい カード</small>':'')+wantHTML(st,box))+'</button>';}).join('');
-  $('#pdone').textContent='でんせつ '+done+' / '+PAL.length+(kw?'　'+LASTN+' '+kw:'')+'　（なかまを タップすると しんかを みかえせる）';
+  $('#pdone').textContent='おおさま '+done+' / '+PAL.length+(kw?'　'+LASTN+' '+kw:'')+'　（なかまを タップすると しんかを みかえせる）';
   const tot=CK.reduce((a,k)=>a+box[k],0);
   if(!$('#pguide').dataset.msg)$('#pguide').textContent=PSEL?CT(PSEL)+' を えらんだよ。ひかって いる なかまを タップして あげよう'
     :tot?'① はこの カードを タップ → ② あげたい なかまを タップ':'カードは まだ ないよ。10もん やると くばられるよ';
