@@ -103,6 +103,7 @@ function css(){
 function stText(){
   if(!ST.fid) return '';
   if(busy) return '🔄 どうき ちゅう…';
+  if(!ST.last && !status) return '🔄 どうき ちゅう…';
   const t = ST.last ? new Date(ST.last).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}) : 'まだ';
   if(status==='offline'||status==='err') return '📴 いまは つながりません（つながったら じどうで おくります）・さいご：'+t;
   return '✅ どうき ずみ：'+t;
