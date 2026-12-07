@@ -282,9 +282,10 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 .want{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:1px 0;}
 .want .e{font-size:1.4em;line-height:1.1;}
 .want .dt{letter-spacing:1px;color:var(--cherry);}
-.want .sdt{display:grid;grid-template-columns:repeat(20,auto);gap:3px;justify-content:start;}
-.sdt i{width:min(1.6vh,2.4vw,13px);aspect-ratio:1;border-radius:50%;border:1.5px solid #7a6ad8;box-sizing:border-box;}
-.sdt i:nth-child(5n){margin-right:4px;}
+.want .sdt{display:grid;grid-template-columns:repeat(20,auto);gap:2px;justify-content:start;}
+.want.sr{flex-wrap:nowrap;gap:4px;}.want.sr .e{font-size:1.1em;}
+.sdt i{width:min(1.4vh,1.9vw,11px);aspect-ratio:1;border-radius:50%;border:1.5px solid #7a6ad8;box-sizing:border-box;}
+.sdt i:nth-child(5n){margin-right:3px;}
 .sdt i.on{background:#7a6ad8;}
 .want .lf{font-weight:bold;color:var(--cherry);font-size:.9em;}
 .want .lf.ok{color:#2e8b3e;}
@@ -504,11 +505,12 @@ const GDESC={combo:'つづけて せいかいして きろくを のばそう',s
 const KEY='block_tashizan_v2';
 let SAVE={game:'sticker',view:'block',stk:{},best:{}};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')SAVE=Object.assign(SAVE,j);}catch(e){}
-if(!SAVE.sec||typeof SAVE.sec!=='object')SAVE.sec={run:0,top:0,seen:0}; // v9：ひみつの なかま（れんぞく せいかいの かず。かいを またいで つづく）
+if(!SAVE.sec||typeof SAVE.sec!=='object')SAVE.sec={seen:0}; // v9：ひみつの なかま（モードごとの れんぞく せいかい。かいを またいで つづく）
+if(!SAVE.sec.r||typeof SAVE.sec.r!=='object')SAVE.sec.r={};['ari','hari','mix'].forEach(m=>{SAVE.sec.r[m]=SAVE.sec.r[m]||{run:0,top:0};});
 if(!SAVE.cd||typeof SAVE.cd!=='object')SAVE.cd={};SAVE.cd.earn=SAVE.cd.earn||{};SAVE.cd.give=SAVE.cd.give||{};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}if(SYNC)SYNC.changed();}
 // かぞく どうき：SAVE.stk / SAVE.best / SAVE.cd は この たんまつの ぶん。ほかの たんまつの ぶんを たして 見せる
-const SYNC=window.KazokuSync?KazokuSync.init({app:'block',mine:()=>({stk:SAVE.stk,best:SAVE.best,cd:SAVE.cd,sec:{top:SAVE.sec.top}}),
+const SYNC=window.KazokuSync?KazokuSync.init({app:'block',mine:()=>({stk:SAVE.stk,best:SAVE.best,cd:SAVE.cd,sec:{top:{ari:SAVE.sec.r.ari.top,hari:SAVE.sec.r.hari.top,mix:SAVE.sec.r.mix.top}}}),
   onChange:()=>{if(typeof updBookBtn==='function'){updBookBtn();if($('#book').classList.contains('on'))showBook(S.bookFrom);if($('#pals').classList.contains('on'))renderPals();}}}):null;
 const OTH=()=>SYNC?SYNC.others():[];
 function allStk(){const m={};const add=st=>{for(const i in st){const o=st[i];if(!o||STK[i]===undefined)continue;const c=m[i]||{n:0,k:false};m[i]={n:c.n+(+o.n||0),k:c.k||!!o.k};}};
@@ -1033,7 +1035,7 @@ function judge(){
   if(ok)S.correct++;else S.miss.push([a,b,sum,hk?'-':'+']);
   // v6：どの あそびでも れんぞく せいかい と はやさの めあて（1もん ★3 の じかん）を かぞえる
   S.run=ok?S.run+1:0;S.maxRun=Math.max(S.maxRun,S.run);S.tgoal+=tlim()[0];
-  if(SECM.includes(S.mode))SAVE.sec.run=ok?(SAVE.sec.run||0)+1:0;if(SAVE.sec.run>(SAVE.sec.top||0))SAVE.sec.top=SAVE.sec.run;
+  if(SECM.includes(S.mode)){const r=SAVE.sec.r[S.mode];r.run=ok?(r.run||0)+1:0;if(r.run>(r.top||0))r.top=r.run;}
   const ae=S.qv==='saku'?$('#sAns'):$('#ans');ae.classList.remove('act','empty');ae.classList.add(ansOk?'ok':'ng');
   if(S.qv==='saku')(hk?['#sC2']:['#sC1','#sC2']).forEach(q=>{const e=$(q);e.classList.remove('act','empty');e.classList.add(chOk?'ok':'ng');});
   $('#score').textContent='○ '+S.correct;
@@ -1129,10 +1131,13 @@ const PAL=[{k:'fire',n:'ほのおドラゴン',sub:'care'},{k:'speed',n:'いな�
 // ひみつの なかま：カードでは そだたない。れんぞく せいかいの さいこう きろくで しんか（がめんには かかない）
 const SECN=[5,10,15,20];
 const SECM=['ari','hari','mix']; // かぞえるのは くりあがり あり・くりさがり あり・まぜまぜ だけ
-function secTop(){return Math.max(SAVE.sec.top||0,...OTH().map(o=>+(o.sec&&o.sec.top)||0));}
-function secS(){const t=secTop();return SECN.filter(n=>t>=n).length;}
+// モードごとの さいこう きろく（ほかの たんまつも ふくめて いちばん おおきい かず）
+function secTop(m){return Math.max(SAVE.sec.r[m].top||0,...OTH().map(o=>{const t=o.sec&&o.sec.top;return t&&typeof t==='object'?+t[m]||0:0;}));}
+// しんかは ３つ ぜんぶが 5・10・15・20 に とどいたら（いちばん ひくい ぎょうで きまる）
+function secS(){const t=Math.min(...SECM.map(secTop));return SECN.filter(n=>t>=n).length;}
 // ひみつの なかまの まる20こ：れんぞく せいかいの さいこう きろくを ●で みせる。せつめいは かかない
-function secDots(){const r=Math.min(20,secTop());let h='';for(let i=0;i<20;i++)h+='<i class="'+(i<r?'on':'')+'"></i>';return '<div class="want"><span class="sdt">'+h+'</span></div>';}
+const SECE={ari:'⏫',hari:'⏬',mix:'🔀'};
+function secDots(){return SECM.map(m=>{const r=Math.min(20,secTop(m));let h='';for(let i=0;i<20;i++)h+='<i class="'+(i<r?'on':'')+'"></i>';return '<div class="want sr"><span class="e">'+SECE[m]+'</span><span class="sdt">'+h+'</span></div>';}).join('');}
 const pnm=(p,s)=>p.secret&&s===0?'？？？':p.n;
 const BN=['たまご','こども','おとな','でんせつ','きわみ'];
 const TOP=4; // いちばん うえの だんかい（きわみ）
