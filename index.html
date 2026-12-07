@@ -55,9 +55,9 @@ a.tile:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(201,69,95,.12)}
     <div class="ico">⚔️</div>
     <div><div class="nm">たしひきバトル</div><div class="ds">たしざん・ひきざんで しょうぶ！<br>ふたりでも コンピュータとでも</div><span class="vr">ver.17</span></div>
   </a>
-  <a class="tile c2" href="apps/keisan-timeattack-6.html">
+  <a class="tile c2" href="apps/keisan-timeattack-7.html">
     <div class="ico">⏱️</div>
-    <div><div class="nm">けいさん<br>タイムアタック</div><div class="ds">なんびょうで とけるかな？</div><span class="vr">v6</span></div>
+    <div><div class="nm">けいさん<br>タイムアタック</div><div class="ds">なんびょうで とけるかな？</div><span class="vr">v7</span></div>
   </a>
   <a class="tile c3" href="apps/block-tashizan-6.html">
     <div class="ico">🧱</div>
@@ -73,6 +73,11 @@ a.tile:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(201,69,95,.12)}
 <details class="hist">
   <summary>📝 こうしんの きろく（おとな むけ）</summary>
   <div class="hl">
+    <section>
+      <h3>2026-12-07-6 <small>2026年12月7日</small></h3>
+      <p><b>実装：</b>けいさんタイムアタック v7（v6 をさらに軽く）。音を Web Audio で鳴らすように変更（音の部品35こ・WAV変換をなくし、起動も速く。マナースイッチが入っていても鳴る設定つき）。</p>
+      <p><b>変更：</b>入口の けいさんタイムアタック を v7 に。タイマー表示の書きかえを 毎コマ→0.05秒ごと、進みぐあいバーを 画面の組みなおしの いらない動かし方に、コンボ数字と PERFECT の ぼかし影を なくし、集中線は 半分の細かさで描く。記録は v6 のものを引きつぐ。v6 の ファイルは残し、オフライン用の保存からは外した。</p>
+    </section>
     <section>
       <h3>2026-12-07-5 <small>2026年12月7日</small></h3>
       <p><b>実装：</b>「たしざん・ひきざん シール・カード」v6（ブロックたしざん v5 の つぎ。名前を変更）。①ひきざんの「くりさがり なし（10までから ひく）」「くりさがり あり（11〜18から ひく）」。ブロックは とった分を点線で残し、くりさがりは「10のかたまりから とって、のこりと あわせる」を動きで見せる。そろばん・さくらんぼ（13を10と3に わける）も ひきざん用。②カードと なかま：10もん ごとに シールと いっしょに カードが くばられる（🎁まいかい、⚡はやさ・🔥れんぞく5もん・🎯ノーミス・⏫くりあがり／⏬くりさがり 8もん・🧮そろばんか さくらんぼ 8もん を できたら）。カードばこから えらんで 6ひきの なかま（くりさがりクジラ など）に あげると、たまご→こども→おとな→でんせつ に しんか（動く絵。しんかの ときは ひかりが あつまって まっしろに ひかり、あたらしい すがたが とびだす えんしゅつ）。③結果画面に いつも めあての 表（できた／まだ）と かかった時間、全問正解の じこベスト。④「かぞくで いっしょ」（☁️）：かぞくコードで つないだ たんまつどうしで シール・カード・なかま・きろく を どうき（Firebase 無料枠、保存するのは きろく と ランダムな ID だけ）。</p>
