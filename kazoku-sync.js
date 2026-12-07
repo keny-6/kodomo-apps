@@ -13,7 +13,7 @@
 (function(){
 'use strict';
 // ↓ Firebase のプロジェクト（Keny さんが作成）。空なら どうきは しない。
-const CFG = { projectId: '', apiKey: '' };
+const CFG = { projectId: 'asobiba-sticker', apiKey: 'AIzaSyDXUatCh-d6Y-Bo3VED2z_hy82ckwWCxlE' };
 
 const LS = 'kazoku_sync_v1';
 const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
