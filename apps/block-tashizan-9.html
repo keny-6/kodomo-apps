@@ -302,8 +302,9 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 #evo.final b{background:linear-gradient(90deg,#ff6b6b,#ffd23f,#5ee08f,#5ec2ef,#b38cff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 10px rgba(255,255,255,.7));}
 .mode.chal{grid-column:1 / -1;width:auto;background:linear-gradient(135deg,#fff3cf,#ffe1ec,#e8f4ff);flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:.8em;}
 .mode.chal small{white-space:normal;}
-.mode.mix{background:linear-gradient(160deg,#fff4e8,#eef4ff);} .mode.mix b{color:#d0622c;line-height:1.15;}
-.mode.mix b span{color:#6a5acd;}
+.mode.mix b{color:var(--cherry);line-height:1.15;}
+.mode.mix b span{color:#8e6fc9;}
+.mode.mix b i{font-style:normal;color:var(--ink);}
 @media (orientation:landscape){.modes{grid-template-columns:repeat(3,auto);}.mode{width:min(28vw,34vh,300px);}.mode.mix{grid-column:3;grid-row:1 / span 2;}}
 @media (orientation:portrait){.mode.mix{grid-column:1 / -1;width:auto;}.mode.mix b br{display:none;}}
 .mode.chal b{color:#b8860b;}
@@ -403,7 +404,7 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
       <button class="mode ari" data-mode="ari"><b>くりあがり あり</b><small>こたえ 11〜18</small></button>
       <button class="mode hiki hnashi" data-mode="hnashi"><b>くりさがり なし</b><small>10までから ひく</small></button>
       <button class="mode hiki hari" data-mode="hari"><b>くりさがり あり</b><small>11〜18から ひく</small></button>
-      <button class="mode mix" data-mode="mix"><b>くりあがり<br><span>くりさがり</span><br>まぜまぜ</b><small>たしざんと ひきざんが まざるよ</small></button>
+      <button class="mode mix" data-mode="mix"><b>くりあがり<br><span>くりさがり</span><br><i>まぜまぜ</i></b><small>たしざんと ひきざんが まざるよ</small></button>
       <button class="mode chal" data-mode="chal"><b>👑 チャレンジ</b><small id="chalsub">むずかしい まぜまぜ・ノーミスで 👑カード</small></button>
     </div>
     <div class="trow2"><button class="back" id="btnBook">シールちょう</button><button class="back" id="btnPals">🥚 なかま</button></div>
