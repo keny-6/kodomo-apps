@@ -5,7 +5,7 @@ const CACHE = 'asobiba-' + VERSION;
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'version.txt', 'home-btn.js',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
-  'apps/tashihiki-15.html', 'apps/keisan-timeattack-5.html',
+  'apps/tashihiki-16.html', 'apps/keisan-timeattack-5.html',
   'apps/block-tashizan-5.html', 'apps/tokei-battle.html'
 ];
 self.addEventListener('install', e => {
