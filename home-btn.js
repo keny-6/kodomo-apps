@@ -1,21 +1,24 @@
-// 各アプリの すみに「🏠」ボタンを出す。1回目のタップで「メニューへ もどる？」に広がり、もう1回で入り口へ。
+// 各アプリの すみに「🏠 もどる」ボタンを出す。1回目のタップで「メニューへ もどる？」に広がり、もう1回で入り口へ。
 // 2026-12-06：見出しや ボタンに かさならないよう、あいている すみ（左上→右上→左下→右下）に じどうで うごく。
 (function(){
   var b=document.createElement('button');
-  b.type='button';b.textContent='🏠';b.setAttribute('aria-label','メニューへ もどる');
-  b.style.cssText='position:fixed;z-index:2147483647;'+
-    'height:40px;min-width:40px;padding:0 8px;border-radius:999px;border:2px solid #eadcc6;background:rgba(255,253,248,.85);'+
-    'font:700 16px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:#5b4636;opacity:.55;cursor:pointer;'+
-    'box-shadow:0 2px 6px rgba(91,70,54,.15);-webkit-tap-highlight-color:transparent;touch-action:manipulation';
+  b.type='button';b.setAttribute('aria-label','メニューへ もどる');
+  // 2026-12-07：すこし 大きく（52px）、こい ふちどりで 見やすく。「もどる」の 文字つき。
+  var IDLE='<span style="font-size:24px;line-height:1">🏠</span><span style="font-size:10px;line-height:1;margin-top:2px">もどる</span>';
+  b.innerHTML=IDLE;
+  b.style.cssText='position:fixed;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;'+
+    'height:52px;min-width:52px;padding:0 6px;border-radius:18px;border:3px solid #e8607a;background:rgba(255,253,248,.92);'+
+    'font:700 16px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;color:#c8455f;opacity:.85;cursor:pointer;'+
+    'box-shadow:0 3px 8px rgba(91,70,54,.22);-webkit-tap-highlight-color:transparent;touch-action:manipulation';
   var armed=false,t=0,corner='';
   var SA={l:'env(safe-area-inset-left)',r:'env(safe-area-inset-right)',t:'env(safe-area-inset-top)',b:'env(safe-area-inset-bottom)'};
   function place(c){corner=c;var s=b.style;s.left=s.right=s.top=s.bottom='auto';
     s[c[0]==='t'?'top':'bottom']='calc('+SA[c[0]]+' + 8px)';s[c[1]==='l'?'left':'right']='calc('+SA[c[1]]+' + 8px)';}
-  function reset(){armed=false;b.textContent='🏠';b.style.opacity='.55';b.style.background='rgba(255,253,248,.85)';b.style.color='#5b4636';}
+  function reset(){armed=false;b.innerHTML=IDLE;b.style.flexDirection='column';b.style.padding='0 6px';b.style.opacity='.85';b.style.background='rgba(255,253,248,.92)';b.style.color='#c8455f';}
   b.addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();
     if(armed){location.href='../index.html';return;}
-    armed=true;b.textContent='🏠 メニューへ もどる？';b.style.opacity='1';b.style.background='#e8607a';b.style.color='#fff';
+    armed=true;b.textContent='🏠 メニューへ もどる？';b.style.flexDirection='row';b.style.padding='0 14px';b.style.opacity='1';b.style.background='#e8607a';b.style.color='#fff';
     clearTimeout(t);t=setTimeout(function(){reset();setTimeout(fit,50);},3000);
   },true);
   ['pointerdown','touchstart','touchend','pointerup','mousedown'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation();},false);});
@@ -33,7 +36,7 @@
     return false;
   }
   function score(c){
-    var W=innerWidth,H=innerHeight,m=10,sz=40;
+    var W=innerWidth,H=innerHeight,m=8,sz=54;
     var x0=c[1]==='l'?m:W-m-sz,y0=c[0]==='t'?m:H-m-sz;
     var pts=[[x0+4,y0+4],[x0+sz-4,y0+4],[x0+4,y0+sz-4],[x0+sz-4,y0+sz-4],[x0+sz/2,y0+sz/2]],bad=0;
     for(var i=0;i<pts.length;i++){
