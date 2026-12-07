@@ -3,7 +3,7 @@
 const VERSION = '2026-12-07-5';
 const CACHE = 'asobiba-' + VERSION;
 const FILES = [
-  './', 'index.html', 'manifest.webmanifest', 'version.txt', 'home-btn.js',
+  './', 'index.html', 'manifest.webmanifest', 'version.txt', 'home-btn.js', 'kazoku-sync.js',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
   'apps/tashihiki-16.html', 'apps/keisan-timeattack-6.html',
   'apps/block-tashizan-6.html', 'apps/tokei-battle.html'
