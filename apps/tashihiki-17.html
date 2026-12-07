@@ -1183,6 +1183,7 @@ function cherryHTML(q){
 // 選択肢パッド：電卓配列で固定（7 8 9 / 4 5 6 / 1 2 3 / 0 10）
 const CALC_ORDER=[7,8,9,4,5,6,1,2,3,0,10];
 function buildPads(container,who){
+  container.dataset.who=who;
   const qEl=document.getElementById(who===1?'qBot':'qTop');
   buildAnyPad(container,'pad',(n,b)=>answer(who,n,b),(e)=>showQ(qEl,(who===1)?qP1:qP2,e));
 }
@@ -1835,7 +1836,9 @@ const SND=(()=>{
   let AC=null;
   const ctx=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC;};
   const tone=(f,t0,dur,type='square',vol=.12)=>{if(R.snd===false)return;const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,a.currentTime+t0);g.gain.setValueAtTime(vol,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+dur);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+dur+.02);};
-  return {unlock:()=>ctx(),
+  // ver.17：マスを タップした しゅんかんの「ぽっ」。オシレーター1つ・0.06びょう だけの かるい おと
+  const tap=()=>{if(R.snd===false)return;const a=ctx();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.setValueAtTime(1100,t);o.frequency.exponentialRampToValueAtTime(620,t+.05);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.07);};
+  return {unlock:()=>ctx(),tap,
     ok:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,i*.06,.18));},
     combo:(n)=>{for(let i=0;i<Math.min(n,8);i++)tone(600+i*120,i*.05,.12,'square',.1);tone(1400,Math.min(n,8)*.05,.3,'triangle',.15);},
     slam:()=>{tone(90,0,.25,'sawtooth',.25);tone(60,.05,.3,'sawtooth',.2);},
@@ -2060,6 +2063,20 @@ document.getElementById('btQuit').onclick=()=>{
   window.__setSoSize=s=>{R.soSize=s;apply(s);};
   apply(R.soSize);
 })();
+// ===== ver.17：マス（すうじ・C・🆗）を タップした しゅんかんに おとを ならす（おと OFF なら ならさない）=====
+// ソロ・コンピュータ・ふたりで たいせん・きょうりょく の ぜんぶ。こたえを うけつけない とき（おわった あと・ロック中・ポーズ中）は ならさない。
+// capture で ボタンより さきに ならす（まちがえて おわる タップでも なる）。fastTap（ver.15 の pointerdown）は さわらない。
+document.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const b=e.target.closest&&e.target.closest('.pad,.bt-pad');
+  if(!b||b.classList.contains('disabled'))return;
+  const c=b.parentNode;
+  if(c.id==='soPads'){if(!soOn)return;}
+  else if(c.id==='btPads'){if(bAnswered)return;}
+  else if(c.dataset.who){if(paused||ruleOpen)return;if(c.dataset.who==='1'?lock1:lock2)return;}
+  else return;
+  SND.tap();
+},{capture:true,passive:true});
 </script>
 <script src="../home-btn.js"></script>
 </body>
