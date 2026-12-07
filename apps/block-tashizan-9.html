@@ -261,7 +261,7 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 .ptitle>span{white-space:nowrap;}
 .ptitle{width:100%;max-width:1000px;display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:baseline;font-weight:bold;font-size:min(2.6vh,4.4vw,21px);}
 .ptitle small{font-weight:normal;opacity:.7;font-size:.8em;}
-#tray{width:100%;max-width:1000px;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;}
+#tray{width:100%;max-width:1000px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;}
 .cd{border-radius:16px;background:var(--paper);box-shadow:0 3px 0 rgba(91,70,54,.15);padding:6px 2px;font-size:min(4.2vh,7vw,34px);line-height:1.1;border:3px solid transparent;}
 .cd small{display:block;font-size:min(1.6vh,2.8vw,13px);opacity:.75;white-space:nowrap;}
 .cd .n{display:block;font-size:min(2vh,3.4vw,16px);font-weight:bold;}
@@ -269,7 +269,7 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 .cd[disabled]{opacity:.35;}
 #pguide{width:100%;max-width:1000px;text-align:center;font-size:min(2.3vh,4vw,19px);background:#fff3cf;border-radius:14px;padding:6px 10px;min-height:2.2em;}
 #palgrid{width:100%;max-width:1000px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
-@media (orientation:portrait){#palgrid{grid-template-columns:repeat(2,minmax(0,1fr));}#tray{grid-template-columns:repeat(5,minmax(0,1fr));}}
+@media (orientation:portrait){#palgrid{grid-template-columns:repeat(2,minmax(0,1fr));}#tray{grid-template-columns:repeat(4,minmax(0,1fr));}}
 @media (max-width:520px){#palgrid{grid-template-columns:minmax(0,1fr);}}
 .pal{border-radius:18px;background:var(--paper);box-shadow:0 3px 0 rgba(91,70,54,.13);border:3px solid transparent;padding:8px 10px;text-align:left;display:flex;flex-direction:column;gap:2px;font-size:min(2vh,3.4vw,16px);}
 .pal.on{border-color:var(--cherry);background:#fff4f4;}
@@ -1084,7 +1084,6 @@ function showResult(){
   if(S.mode==='hari')rows.push(['borrow','くりさがり',c+'もん',c>=8,'8もん せいかい']);
   if(S.mode==='mix')rows.push(['mix','まぜまぜ',c+'もん',c>=8,'8もん せいかい']);
   if(S.mode==='chal')rows.push(['crown','チャレンジ','ミス '+miss+'こ',miss===0&&asked===N,'ノーミス']);
-  if(S.view!=='block')rows.push(['way',S.view==='soroban'?'そろばん':'さくらんぼ',c+'もん',c>=8,'8もん せいかい']);
   rows.forEach(r=>{if(r[3])got.push(r[0]);});
   got.forEach(k=>SAVE.cd.earn[k]=(SAVE.cd.earn[k]||0)+1);
   const tex='<div id="goals">'+rows.map(r=>row.apply(null,r)).join('')
@@ -1116,10 +1115,10 @@ function showResult(){
 }
 /* ================= v6：カード と なかま ================= */
 const CARD={base:{e:'🎁',n:'がんばり'},fire:{e:'🔥',n:'れんぞく'},speed:{e:'⚡',n:'はやさ'},care:{e:'🎯',n:'ノーミス'},
-  carry:{e:'⏫',n:'くりあがり'},borrow:{e:'⏬',n:'くりさがり'},way:{e:'🧮',n:'やりかた'},mix:{e:'🔀',n:'まぜまぜ'},crown:{e:'👑',n:'チャレンジ'}};
+  carry:{e:'⏫',n:'くりあがり'},borrow:{e:'⏬',n:'くりさがり'},mix:{e:'🔀',n:'まぜまぜ'},crown:{e:'👑',n:'チャレンジ'}};
 const CK=Object.keys(CARD);
 const PAL=[{k:'fire',n:'ほのおドラゴン',sub:'care'},{k:'speed',n:'いなずまウサギ',sub:'fire'},{k:'care',n:'ていねいフクロウ',sub:'speed'},
-  {k:'carry',n:'くりあがりクマ',sub:'care'},{k:'borrow',n:'くりさがりクジラ',sub:'care'},{k:'way',n:'とけいネコ',sub:'speed'},{k:'mix',n:'まぜまぜカメレオン',sub:'fire'}];
+  {k:'carry',n:'くりあがりクマ',sub:'care'},{k:'borrow',n:'くりさがりクジラ',sub:'care'},{k:'mix',n:'まぜまぜカメレオン',sub:'fire'}];
 const BN=['たまご','こども','おとな','でんせつ','きわみ'];
 const TOP=4; // いちばん うえの だんかい（きわみ）
 // v9：でんせつ → きわみ は たくさん いる（じぶんの カード×10・👑チャレンジ×5・🎁×5）
