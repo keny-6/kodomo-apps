@@ -1131,8 +1131,8 @@ const SECN=[5,10,15,20];
 const SECM=['ari','hari','mix']; // かぞえるのは くりあがり あり・くりさがり あり・まぜまぜ だけ
 function secTop(){return Math.max(SAVE.sec.top||0,...OTH().map(o=>+(o.sec&&o.sec.top)||0));}
 function secS(){const t=secTop();return SECN.filter(n=>t>=n).length;}
-// ひみつの なかまの まる20こ：いまの れんぞく（まちがえると 0に もどる）を ●で みせる。せつめいは かかない
-function secDots(){const r=Math.min(20,SAVE.sec.run||0);let h='';for(let i=0;i<20;i++)h+='<i class="'+(i<r?'on':'')+'"></i>';return '<div class="want"><span class="sdt">'+h+'</span></div>';}
+// ひみつの なかまの まる20こ：れんぞく せいかいの さいこう きろくを ●で みせる。せつめいは かかない
+function secDots(){const r=Math.min(20,secTop());let h='';for(let i=0;i<20;i++)h+='<i class="'+(i<r?'on':'')+'"></i>';return '<div class="want"><span class="sdt">'+h+'</span></div>';}
 const pnm=(p,s)=>p.secret&&s===0?'？？？':p.n;
 const BN=['たまご','こども','おとな','でんせつ','きわみ'];
 const TOP=4; // いちばん うえの だんかい（きわみ）
