@@ -500,10 +500,11 @@ const GDESC={combo:'つづけて せいかいして きろくを のばそう',s
 const KEY='block_tashizan_v2';
 let SAVE={game:'sticker',view:'block',stk:{},best:{}};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')SAVE=Object.assign(SAVE,j);}catch(e){}
+if(!SAVE.sec||typeof SAVE.sec!=='object')SAVE.sec={run:0,top:0,seen:0}; // v9：ひみつの なかま（れんぞく せいかいの かず。かいを またいで つづく）
 if(!SAVE.cd||typeof SAVE.cd!=='object')SAVE.cd={};SAVE.cd.earn=SAVE.cd.earn||{};SAVE.cd.give=SAVE.cd.give||{};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}if(SYNC)SYNC.changed();}
 // かぞく どうき：SAVE.stk / SAVE.best / SAVE.cd は この たんまつの ぶん。ほかの たんまつの ぶんを たして 見せる
-const SYNC=window.KazokuSync?KazokuSync.init({app:'block',mine:()=>({stk:SAVE.stk,best:SAVE.best,cd:SAVE.cd}),
+const SYNC=window.KazokuSync?KazokuSync.init({app:'block',mine:()=>({stk:SAVE.stk,best:SAVE.best,cd:SAVE.cd,sec:{top:SAVE.sec.top}}),
   onChange:()=>{if(typeof updBookBtn==='function'){updBookBtn();if($('#book').classList.contains('on'))showBook(S.bookFrom);if($('#pals').classList.contains('on'))renderPals();}}}):null;
 const OTH=()=>SYNC?SYNC.others():[];
 function allStk(){const m={};const add=st=>{for(const i in st){const o=st[i];if(!o||STK[i]===undefined)continue;const c=m[i]||{n:0,k:false};m[i]={n:c.n+(+o.n||0),k:c.k||!!o.k};}};
@@ -1028,6 +1029,7 @@ function judge(){
   if(ok)S.correct++;else S.miss.push([a,b,sum,hk?'-':'+']);
   // v6：どの あそびでも れんぞく せいかい と はやさの めあて（1もん ★3 の じかん）を かぞえる
   S.run=ok?S.run+1:0;S.maxRun=Math.max(S.maxRun,S.run);S.tgoal+=tlim()[0];
+  if(SECM.includes(S.mode))SAVE.sec.run=ok?(SAVE.sec.run||0)+1:0;if(SAVE.sec.run>(SAVE.sec.top||0))SAVE.sec.top=SAVE.sec.run;
   const ae=S.qv==='saku'?$('#sAns'):$('#ans');ae.classList.remove('act','empty');ae.classList.add(ansOk?'ok':'ng');
   if(S.qv==='saku')(hk?['#sC2']:['#sC1','#sC2']).forEach(q=>{const e=$(q);e.classList.remove('act','empty');e.classList.add(chOk?'ok':'ng');});
   $('#score').textContent='○ '+S.correct;
@@ -1068,7 +1070,7 @@ function runAnim(rebuild){
 }
 function next(){if(isLast())showResult();else{S.i++;loadQ();}}
 function showResult(){
-  token++;
+  token++;save();setTimeout(secCheck,1600);
   show('result');
   const c=S.correct, asked=S.i+1, bk=S.game+'_'+S.mode;
   let title='おしまい！', ex='', m='happy', sound='fan';
@@ -1119,7 +1121,13 @@ const CARD={base:{e:'🎁',n:'がんばり'},fire:{e:'🔥',n:'れんぞく'},sp
   carry:{e:'⏫',n:'くりあがり'},borrow:{e:'⏬',n:'くりさがり'},mix:{e:'🔀',n:'まぜまぜ'},crown:{e:'👑',n:'チャレンジ'}};
 const CK=Object.keys(CARD);
 const PAL=[{k:'fire',n:'ほのおドラゴン',sub:'care'},{k:'speed',n:'いなずまウサギ',sub:'fire'},{k:'care',n:'ていねいフクロウ',sub:'speed'},
-  {k:'carry',n:'くりあがりクマ',sub:'care'},{k:'borrow',n:'くりさがりクジラ',sub:'care'},{k:'mix',n:'まぜまぜカメレオン',sub:'fire'},{k:'panda',n:'がんばりパンダ',sub:'base'}];
+  {k:'carry',n:'くりあがりクマ',sub:'care'},{k:'borrow',n:'くりさがりクジラ',sub:'care'},{k:'mix',n:'まぜまぜカメレオン',sub:'fire'},{k:'panda',n:'がんばりパンダ',sub:'base'},{k:'star',n:'ながれぼしキツネ',secret:true}];
+// ひみつの なかま：カードでは そだたない。れんぞく せいかいの さいこう きろくで しんか（がめんには かかない）
+const SECN=[5,10,15,20];
+const SECM=['ari','hari','mix']; // かぞえるのは くりあがり あり・くりさがり あり・まぜまぜ だけ
+function secTop(){return Math.max(SAVE.sec.top||0,...OTH().map(o=>+(o.sec&&o.sec.top)||0));}
+function secS(){const t=secTop();return SECN.filter(n=>t>=n).length;}
+const pnm=(p,s)=>p.secret&&s===0?'？？？':p.n;
 const BN=['たまご','こども','おとな','でんせつ','きわみ'];
 const TOP=4; // いちばん うえの だんかい（きわみ）
 // v9：でんせつ → きわみ は たくさん いる（じぶんの カード×10・👑チャレンジ×5・🎁×5）
@@ -1129,8 +1137,8 @@ function need(p,s){if(p.k==='panda')return PANDA[s]||null;return s===0?{base:2}:
 function mixc(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
 function flame(x,y,k,c){return '<path d="M'+x+','+y+' c'+(-9*k)+','+(-8*k)+' '+(-7*k)+','+(-20*k)+' '+(0)+','+(-30*k)+' c'+(2*k)+','+(10*k)+' '+(11*k)+','+(14*k)+' '+(7*k)+','+(30*k)+' z" fill="'+c+'"/>';}
 function spark(x,y,r,c){return '<path d="M'+x+','+(y-r)+' Q'+x+','+y+' '+(x+r)+','+y+' Q'+x+','+y+' '+x+','+(y+r)+' Q'+x+','+y+' '+(x-r)+','+y+' Q'+x+','+y+' '+x+','+(y-r)+'Z" fill="'+c+'"/>';}
-const PCOL={fire:'#74c26f',speed:'#f4f1ee',care:'#b08860',carry:'#a0704c',borrow:'#5aa3e6',way:'#f2a65a',mix:'#7cc96b',panda:'#fbfbf8'};
-const PBG={fire:'#e3f6dc',speed:'#fff6c8',care:'#f3ecff',carry:'#ffe9d6',borrow:'#dff0fd',way:'#ffefd9',mix:'#f0e6ff',panda:'#e6f4dd'};
+const PCOL={fire:'#74c26f',speed:'#f4f1ee',care:'#b08860',carry:'#a0704c',borrow:'#5aa3e6',way:'#f2a65a',mix:'#7cc96b',panda:'#fbfbf8',star:'#ffcf5a'};
+const PBG={fire:'#e3f6dc',speed:'#fff6c8',care:'#f3ecff',carry:'#ffe9d6',borrow:'#dff0fd',way:'#ffefd9',mix:'#f0e6ff',panda:'#e6f4dd',star:'#2d2a5a'};
 // v9：きわみ（s=4）は でんせつの すがたに にじの ひかり・きんの つばさ・ほうせきの かんむり
 function pSVG(k,s,size){
   if(s<4)return pSVG0(k,s,size);
@@ -1146,7 +1154,7 @@ function pSVG(k,s,size){
 function pSVG0(k,s,size){
   const C=PCOL[k],D=mixc(C,'#000000',.3),L=mixc(C,'#ffffff',.6),st='stroke="'+D+'" stroke-width="2"';
   let g='<circle cx="50" cy="50" r="48" fill="'+(s===3?PBG[k]:'#ffffff')+'"/>';
-  if(s===0){const EC=k==='speed'?'#f5c400':k==='panda'?'#3a3a3a':C;
+  if(s===0){const EC=k==='speed'?'#f5c400':k==='panda'?'#3a3a3a':k==='star'?'#7a6ad8':C;
     g+='<ellipse cx="50" cy="88" rx="20" ry="4" fill="#000" opacity=".08"/><g class="pa-wob"><ellipse cx="50" cy="58" rx="23" ry="29" fill="#fffaf0" stroke="#d8c8a8" stroke-width="2"/>'+
       '<circle cx="41" cy="48" r="5" fill="'+EC+'" opacity=".8"/><circle cx="58" cy="64" r="6.5" fill="'+EC+'" opacity=".8"/><circle cx="45" cy="73" r="4" fill="'+EC+'" opacity=".8"/><circle cx="60" cy="44" r="3" fill="'+EC+'" opacity=".8"/>'+
       '<ellipse cx="42" cy="42" rx="4" ry="7" fill="#fff" opacity=".8" transform="rotate(20 42 42)"/></g>';
@@ -1169,6 +1177,9 @@ function pSVG0(k,s,size){
     b+='<path d="M27,48 L28,22 L45,36 Z" fill="'+C+'" '+st+'/><path d="M73,48 L72,22 L55,36 Z" fill="'+C+'" '+st+'/><path d="M31,42 L31.5,29 L40,36 Z" fill="#f7b2c4"/><path d="M69,42 L68.5,29 L60,36 Z" fill="#f7b2c4"/>';}
   if(k==='mix'){b+='<path d="M74,70 Q94,72 92,56 Q90,46 82,50 Q78,56 84,58" stroke="'+C+'" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M74,70 Q94,72 92,56 Q90,46 82,50 Q78,56 84,58" stroke="'+D+'" stroke-width="1.4" fill="none" opacity=".5"/>';
     b+='<path d="M36,40 Q50,'+(s>=2?20:28)+' 64,40 Z" fill="'+(s>=2?'#ff8fd0':D)+'" '+st+'/>';}
+  if(k==='star'){b+='<path d="M74,74 Q96,70 94,44 Q86,60 72,62 Z" fill="'+C+'" '+st+'/><path d="M94,44 Q92,54 86,58 L90,48 Z" fill="#fff"/>';
+    b+='<path d="M26,50 L24,22 L44,36 Z" fill="'+C+'" '+st+'/><path d="M74,50 L76,22 L56,36 Z" fill="'+C+'" '+st+'/><path d="M30,44 L29,30 L39,37 Z" fill="#5a4a9a"/><path d="M70,44 L71,30 L61,37 Z" fill="#5a4a9a"/>';
+    if(s>=2)b+='<g class="pa-tw">'+spark(92,30,5,'#fff6b0')+spark(98,52,3.5,'#fff6b0')+spark(86,22,3,'#fff6b0')+'</g>';}
   if(k==='panda')b+='<circle cx="31" cy="39" r="'+(s>=2?10:8.5)+'" fill="#2f2f2f"/><circle cx="69" cy="39" r="'+(s>=2?10:8.5)+'" fill="#2f2f2f"/>'+(s>=2?'<path d="M76,86 Q86,56 80,30" stroke="#6fae4f" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M78,58 h5 M80,44 h5" stroke="#4d8a35" stroke-width="2"/><path d="M81,36 q10,-6 14,2 q-8,4 -14,-2 Z M80,50 q-10,-6 -14,2 q8,4 14,-2 Z" fill="#7fc35e"/>':'');
   if(k==='borrow')b+='<path d="M78,62 Q90,50 97,42 Q93,58 97,74 Q88,66 78,68 Z" fill="'+C+'" '+st+'/>';
   // body
@@ -1176,6 +1187,7 @@ function pSVG0(k,s,size){
   else b+='<circle cx="50" cy="60" r="27" fill="'+C+'" '+st+'/>';
   if(k==='fire'||k==='carry'||k==='way')b+='<ellipse cx="50" cy="74" rx="13" ry="9" fill="'+L+'"/>';
   if(k==='panda')b+='<ellipse cx="39" cy="56" rx="7.5" ry="9" fill="#2f2f2f" transform="rotate(25 39 56)"/><ellipse cx="61" cy="56" rx="7.5" ry="9" fill="#2f2f2f" transform="rotate(-25 61 56)"/><ellipse cx="30" cy="80" rx="7" ry="6" fill="#2f2f2f"/><ellipse cx="70" cy="80" rx="7" ry="6" fill="#2f2f2f"/>'+(s>=2?'<path d="M30,72 Q50,80 70,72" stroke="#e8607a" stroke-width="3" fill="none"/><text x="50" y="83" font-size="8" text-anchor="middle">🎁</text>':'');
+  if(k==='star')b+='<ellipse cx="50" cy="74" rx="13" ry="9" fill="#fff7dc"/><path d="M50,'+(s>=2?33:37)+' l2.6,5.4 6,.8 -4.4,4.2 1,6 -5.2,-2.8 -5.2,2.8 1,-6 -4.4,-4.2 6,-.8 Z" fill="'+(s>=2?'#fff':'#ff9a3d')+'" stroke="#e0861a" stroke-width="1"/>';
   if(k==='mix'&&s>=2){const MC=['#ff6b6b','#ffd23f','#5ec2ef','#b38cff'];MC.forEach((c,i)=>{b+='<path d="M'+(30+i*10)+','+(80-i%2*2)+' q5,-8 10,0" stroke="'+c+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>';});}
   if(k==='mix')b+='<circle cx="38" cy="54" r="9" fill="'+L+'" '+st+'/><circle cx="62" cy="54" r="9" fill="'+L+'" '+st+'/>';
   if(k==='care')b+='<ellipse cx="50" cy="72" rx="15" ry="12" fill="'+L+'"/>'+(s>=2?'<path d="M43,70 L46,73 L49,70 M51,74 L54,77 L57,74 M45,78 L48,81 L51,78" stroke="'+D+'" stroke-width="1.3" fill="none"/>':'')+'<circle cx="40" cy="55" r="10" fill="#fff" '+st+'/><circle cx="60" cy="55" r="10" fill="#fff" '+st+'/>';
@@ -1197,7 +1209,8 @@ function pSVG0(k,s,size){
   if(k==='borrow'&&s>=2)b+='<g class="pa-spout"><path d="M46,38 Q42,26 34,24 M46,38 Q46,24 46,20 M46,38 Q50,26 58,24" stroke="#5ec2ef" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="33" cy="23" r="2.5" fill="#5ec2ef"/><circle cx="59" cy="23" r="2.5" fill="#5ec2ef"/></g>';
   if(k==='care'&&s===3)b+='<path d="M34,34 L50,26 L66,34 L50,42 Z" fill="#3a3a5a"/><rect x="44" y="33" width="12" height="6" fill="#3a3a5a"/><path d="M66,34 V44" stroke="#f2b705" stroke-width="1.5"/><circle cx="66" cy="45" r="2" fill="#f2b705"/>';
   if(k==='carry'&&s>=2)b+='<path d="M32,78 Q50,86 68,78 L68,82 Q50,90 32,82 Z" fill="#ff6b6b"/>';
-  if(s===3&&k!=='care'&&k!=='speed')b+='<path d="M38,'+(k==='borrow'?40:36)+' L38,'+(k==='borrow'?28:24)+' L44,'+(k==='borrow'?34:30)+' L50,'+(k==='borrow'?24:20)+' L56,'+(k==='borrow'?34:30)+' L62,'+(k==='borrow'?28:24)+' L62,'+(k==='borrow'?40:36)+' Z" fill="#f2b705" stroke="#b8860b" stroke-width="1.4" stroke-linejoin="round"/>';
+  if(s===3&&k==='star')for(let i=0;i<10;i++){const a=i*0.63;b+=spark(50+40*Math.cos(a),56+40*Math.sin(a),2.5,'#fff6b0');}
+  if(s===3&&k!=='care'&&k!=='speed'&&k!=='star')b+='<path d="M38,'+(k==='borrow'?40:36)+' L38,'+(k==='borrow'?28:24)+' L44,'+(k==='borrow'?34:30)+' L50,'+(k==='borrow'?24:20)+' L56,'+(k==='borrow'?34:30)+' L62,'+(k==='borrow'?28:24)+' L62,'+(k==='borrow'?40:36)+' Z" fill="#f2b705" stroke="#b8860b" stroke-width="1.4" stroke-linejoin="round"/>';
   if(k==='speed'&&s===3)b+='<polygon points="50,12 46,34 54,34" fill="#f5c400" stroke="#b38a00" stroke-width="1.2"/>';
   if(k==='carry'&&s===3)b+='<path d="M50,58 v0" />';
   if(s===1)b+='<path d="M28,86 L33,80 L38,86 L43,80 L48,86 L53,80 L58,86 L63,80 L68,86 L72,82 Q70,96 50,96 Q30,96 28,82 Z" fill="#fffaf0" stroke="#d8c8a8" stroke-width="1.5"/>';
@@ -1205,10 +1218,12 @@ function pSVG0(k,s,size){
   if(s===3)g+='<g class="pa-tw">'+spark(14,26,6,'#f2b705')+spark(86,30,5,'#f2b705')+spark(84,80,4,'#f2b705')+spark(16,76,5,'#f2b705')+'</g>';
   return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" role="img" aria-label="'+(PAL.find(z=>z.k===k)||{n:''}).n+' '+BN[s]+'">'+g+'</svg>';}
 // あげた カードの ごうけいから いまの すがたを けいさん（たんまつを またいでも おなじ けっかに なる）
-function petState(p,G){const g=Object.assign({},(G||allCd().g)[p.k]||{});let s=0;
+function petState(p,G){if(p.secret)return {s:secS(),nd:null,fed:{},secret:true};
+  const g=Object.assign({},(G||allCd().g)[p.k]||{});let s=0;
   while(s<TOP){const nd=need(p,s);if(Object.keys(nd).every(k=>(g[k]||0)>=nd[k])){for(const k in nd)g[k]-=nd[k];s++;}else break;}
   const nd=need(p,s),fed={};if(nd)for(const k in nd)fed[k]=Math.min(g[k]||0,nd[k]);return {s,nd,fed};}
-function boxOf(A){const b={};CK.forEach(k=>{let n=A.e[k]||0;for(const p in A.g)n-=(A.g[p][k]||0);b[k]=Math.max(0,n);});return b;}
+// とけいネコ（v8まで）に あげた カードは はこに もどす
+function boxOf(A){const b={};CK.forEach(k=>{let n=A.e[k]||0;for(const p in A.g)if(PAL.some(z=>z.k===p))n-=(A.g[p][k]||0);b[k]=Math.max(0,n);});return b;}
 let PSEL=null;
 function wantHTML(st,box){if(!st.nd)return '<div class="want">🌈 きわみ！ さいごまで そだったよ</div>';
   return Object.keys(st.nd).map(k=>{const v=st.nd[k],h=st.fed[k],left=v-h;
@@ -1219,9 +1234,9 @@ function renderPals(){
   let done=0,kw=0;
   $('#palgrid').innerHTML=PAL.map(p=>{const st=petState(p,A.g);if(st.s>=3)done++;if(st.s>=4)kw++;
     const want=PSEL&&st.nd&&st.nd[PSEL]&&st.fed[PSEL]<st.nd[PSEL];
-    return '<button class="pal'+(want?' on':PSEL?' dim':'')+'" data-pal="'+p.k+'"><div class="ph">'+pSVG(p.k,st.s,76)+'<div class="nm">'+p.n+'<small>いま：'+BN[st.s]+'</small>'
-      +'<div class="pstg">'+[0,1,2,3,4].map(i=>'<span style="opacity:'+(i<=st.s?1:.3)+'">'+pSVG(p.k,i,22)+'</span>').join('›')+'</div></div></div>'
-      +(st.nd?'<small>「'+BN[st.s+1]+'」に なるのに ほしい カード</small>':'')+wantHTML(st,box)+'</button>';}).join('');
+    return '<button class="pal'+(want?' on':PSEL?' dim':'')+'" data-pal="'+p.k+'"><div class="ph">'+pSVG(p.k,st.s,76)+'<div class="nm">'+pnm(p,st.s)+'<small>いま：'+BN[st.s]+'</small>'
+      +'<div class="pstg">'+[0,1,2,3,4].map(i=>'<span style="opacity:'+(i<=st.s?1:.3)+'">'+(p.secret&&i>st.s?'<span style="display:inline-block;width:22px;text-align:center">？</span>':pSVG(p.k,i,22))+'</span>').join('›')+'</div></div></div>'
+      +(p.secret?(st.s<TOP?'<div class="want">✨ '+(st.s===0?'どうしたら かえるのかな…？':'どうしたら しんか するのかな…？')+'</div>':wantHTML(st,box)):(st.nd?'<small>「'+BN[st.s+1]+'」に なるのに ほしい カード</small>':'')+wantHTML(st,box))+'</button>';}).join('');
   $('#pdone').textContent='でんせつ '+done+' / '+PAL.length+(kw?'　きわみ '+kw:'')+'　（なかまを タップすると しんかを みかえせる）';
   const tot=CK.reduce((a,k)=>a+box[k],0);
   if(!$('#pguide').dataset.msg)$('#pguide').textContent=PSEL?CARD[PSEL].e+' を えらんだよ。ひかって いる なかまを タップして あげよう'
@@ -1233,6 +1248,7 @@ function give(pk){
   const p=PAL.find(z=>z.k===pk);if(!p)return;
   if(!PSEL){snd('tap');showRoom(p);return;}
   const A=allCd(),box=boxOf(A),st=petState(p,A.g),k=PSEL;
+  if(p.secret&&st.s<TOP){snd('tap');guide('✨ '+pnm(p,st.s)+'は カードを ほしがって いないみたい…');renderPals();return;}
   if(!st.nd){guide('🌈 '+p.n+'は もう きわみ！');renderPals();return;}
   if(!box[k]){PSEL=null;renderPals();return;}
   if(!st.nd[k]||st.fed[k]>=st.nd[k]){snd('tap');guide(CARD[k].e+' は いま いらないみたい。'+p.n+'が ほしいのは '+Object.keys(st.nd).filter(z=>st.fed[z]<st.nd[z]).map(z=>CARD[z].e).join(' '));renderPals();return;}
@@ -1292,7 +1308,7 @@ function evolve(p,s0,s1,opt){
     const sk=ev.querySelector('.skip');if(sk)sk.remove();
     snd(s1>=3?'win':'fan');
     if(s1===TOP&&!skip)setTimeout(()=>{if(ev.classList.contains('on'))stars();},300);
-    cap.innerHTML='<b>'+(s1===TOP?'きわみに なった！！':s1===3?'でんせつに なった！':'しんか した！')+'</b><div class="m">'+p.n+'が「'+BN[s1]+'」に なったよ</div><button class="jb main" id="evoOk">'+(opt.btn||'やったね！')+'</button>';
+    cap.innerHTML='<b>'+(s1===TOP?'きわみに なった！！':s1===3?'でんせつに なった！':'しんか した！')+'</b><div class="m">'+(opt.n2||p.n)+'が「'+BN[s1]+'」に なったよ</div><button class="jb main" id="evoOk">'+(opt.btn||'やったね！')+'</button>';
     $('#evoOk').addEventListener('click',()=>{snd('tap');ev.className='';ev.innerHTML='';if(opt.onClose)opt.onClose();else renderPals();});
   }
 }
@@ -1300,17 +1316,21 @@ function evolve(p,s0,s1,opt){
 function needChips(nd,got){return Object.keys(nd).map(k=>{const ok=got&&(got[k]||0)>=nd[k];return '<span class="nc'+(ok?' ok':'')+'">'+CARD[k].e+'<b>'+(got&&!ok?(got[k]||0)+'/':'')+nd[k]+'</b></span>';}).join('')+'<span class="ntot">ぜんぶで '+Object.values(nd).reduce((a,b)=>a+b,0)+'まい</span>';}
 function showNeed(){const A=allCd();
   let h='<tr><th></th>'+[1,2,3,4].map(i=>'<th>➡ '+BN[i]+'</th>').join('')+'</tr>';
-  PAL.forEach(p=>{const st=petState(p,A.g);h+='<tr><td class="pn">'+pSVG(p.k,st.s,34)+' <small>'+p.n+'</small></td>'+[0,1,2,3].map(s=>'<td class="'+(s<st.s?'dn':'')+'">'+(s<st.s?'✅<br>':'')+Object.keys(need(p,s)).map(k=>'<span class="nc">'+CARD[k].e+'<b>'+need(p,s)[k]+'</b></span>').join('')+'</td>').join('')+'</tr>';});
+  PAL.forEach(p=>{const st=petState(p,A.g);h+='<tr><td class="pn">'+pSVG(p.k,st.s,34)+' <small>'+pnm(p,st.s)+'</small></td>'+(p.secret?[0,1,2,3].map(s=>'<td class="'+(s<st.s?'dn':'')+'">'+(s<st.s?'✅':'？')+'</td>').join(''):[0,1,2,3].map(s=>'<td class="'+(s<st.s?'dn':'')+'">'+(s<st.s?'✅<br>':'')+Object.keys(need(p,s)).map(k=>'<span class="nc">'+CARD[k].e+'<b>'+need(p,s)[k]+'</b></span>').join('')+'</td>').join(''))+'</tr>';});
   $('#ntab').innerHTML=h;show('need');$('#need').scrollTop=0;}
 $('#btnNeed').addEventListener('click',()=>{snd('tap');showNeed();});
 $('#btnNeedBack').addEventListener('click',()=>{snd('tap');show('pals');});
+// ひみつの なかまが しんか した ときは つぎの けっか・なかま がめんで みせる
+function secCheck(){const s=secS(),seen=SAVE.sec.seen||0;if(s<=seen||$('#evo').classList.contains('on'))return;
+  const p=PAL.find(z=>z.secret);SAVE.sec.seen=seen+1;save();
+  evolve(Object.assign({},p,{n:seen===0?'ふしぎな たまご':p.n}),seen,seen+1,{n2:p.n,onClose:()=>{if($('#pals').classList.contains('on'))renderPals();setTimeout(secCheck,300);}});}
 function showRoom(p){
   const st=petState(p);S.room=p;
-  $('#roomname').textContent=p.n;
-  $('#roombig').innerHTML=pSVG(p.k,st.s,Math.min(220,innerHeight*.28));
+  $('#roomname').textContent=pnm(p,st.s);
+  $('#roombig').innerHTML=pSVG(p.k,st.s,Math.min(220,innerHeight*.28));const Q='<span style="display:inline-block;width:48px;font-size:28px;text-align:center">？</span>';
   $('#roomst').textContent='いま：'+BN[st.s]+(st.s<TOP?'　（つぎは「'+BN[st.s+1]+'」）':'　さいごまで そだった！');
   let h='';for(let s=0;s<TOP;s++){const ok=s<st.s;
-    h+='<button class="rv'+(ok?'':' no')+'" data-s="'+s+'"'+(ok?'':' disabled')+'>'+pSVG(p.k,s,48)+'<span class="ar">➡</span>'+pSVG(p.k,s+1,48)+'<span>'+BN[s]+' → '+BN[s+1]+(ok?' ▶':'<br><small>まだ</small>')+'</span><span class="nd">'+(ok?needChips(need(p,s),need(p,s)):needChips(need(p,s),s===st.s?st.fed:null))+'</span></button>';}
+    h+='<button class="rv'+(ok?'':' no')+'" data-s="'+s+'"'+(ok?'':' disabled')+'>'+(p.secret&&s>st.s?Q:pSVG(p.k,s,48))+'<span class="ar">➡</span>'+(p.secret&&!ok?Q:pSVG(p.k,s+1,48))+'<span>'+BN[s]+' → '+BN[s+1]+(ok?' ▶':'<br><small>まだ</small>')+'</span><span class="nd">'+(p.secret?(ok?'':'<span class="nc">？？？</span>'):ok?needChips(need(p,s),need(p,s)):needChips(need(p,s),s===st.s?st.fed:null))+'</span></button>';}
   $('#roomlist').innerHTML=h;
   $('#roomall').style.display=st.s>=2?'':'none';
   show('room');$('#room').scrollTop=0;
@@ -1319,7 +1339,7 @@ function replayFrom(p,s,last){evolve(p,s,s+1,{btn:s+1<last?'つぎの しんか 
 $('#roomlist').addEventListener('click',e=>{const b=e.target.closest('.rv');if(!b||b.disabled||!S.room)return;snd('tap');const s=+b.dataset.s;evolve(S.room,s,s+1,{btn:'とじる',onClose:()=>showRoom(S.room)});});
 $('#roomall').addEventListener('click',()=>{if(!S.room)return;snd('tap');replayFrom(S.room,0,petState(S.room).s);});
 $('#btnRoomBack').addEventListener('click',()=>{snd('tap');showPals(S.palsFrom||'title');});
-function showPals(from){S.palsFrom=from;PSEL=null;$('#pguide').dataset.msg='';renderPals();show('pals');$('#pals').scrollTop=0;}
+function showPals(from){S.palsFrom=from;setTimeout(secCheck,400);PSEL=null;$('#pguide').dataset.msg='';renderPals();show('pals');$('#pals').scrollTop=0;}
 $('#tray').addEventListener('click',e=>{const b=e.target.closest('.cd');if(!b||b.disabled)return;snd('tap');PSEL=PSEL===b.dataset.card?null:b.dataset.card;$('#pguide').dataset.msg='';renderPals();});
 $('#palgrid').addEventListener('click',e=>{const b=e.target.closest('.pal');if(b)give(b.dataset.pal);});
 
@@ -1388,7 +1408,7 @@ setGame('sticker');
 setView(['block','soroban','saku'].includes(S.view)?S.view:'block');
 updBookBtn();demoStart();
 
-window.__T={S,SAVE,pSVG,need,showRoom,updBookBtn,evolve,showPals,give,petState,allCd,PAL,showResult,start,press,next,kind,makeList,setGame,setView,showBook,tapBead,setSoro:v=>{S.soro=v;S.f.ans=v?String(v):'';drawSoro();renderInput();},board:stageB,load:(a,b,m)=>{if(m)S.mode=m;S.list=[[a,b]];S.i=0;loadQ();},get token(){return token;}};
+window.__T={S,SAVE,secCheck,secS,pSVG,need,showRoom,updBookBtn,evolve,showPals,give,petState,allCd,PAL,showResult,start,press,next,kind,makeList,setGame,setView,showBook,tapBead,setSoro:v=>{S.soro=v;S.f.ans=v?String(v):'';drawSoro();renderInput();},board:stageB,load:(a,b,m)=>{if(m)S.mode=m;S.list=[[a,b]];S.i=0;loadQ();},get token(){return token;}};
 })();
 </script>
 <script src="../home-btn.js"></script>
