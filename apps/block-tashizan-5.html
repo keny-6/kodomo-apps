@@ -301,12 +301,13 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 
   <!-- シールちょう -->
   <section id="book" class="screen">
-    <div id="bookhd"><button class="back" id="btnBookBack">← もどる</button><b id="booktitle">シールちょう</b><span style="width:1em"></span></div>
+    <div id="bookhd"><button class="back" id="btnBookBack">← もどる</button><b id="booktitle">シールちょう</b><button class="back" id="btnSync" aria-label="かぞくで いっしょ">☁️</button></div>
     <div id="bookgrid"></div>
   </section>
 </div>
 
 <button type="button" id="sndToggle" aria-label="おと">🔊 おと</button>
+<script src="../kazoku-sync.js"></script>
 <script>
 (function(){
 'use strict';
@@ -320,7 +321,13 @@ const GDESC={combo:'つづけて せいかいして きろくを のばそう',s
 const KEY='block_tashizan_v2';
 let SAVE={game:'combo',view:'block',stk:{},best:{}};
 try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&typeof j==='object')SAVE=Object.assign(SAVE,j);}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(SAVE));}catch(e){}if(SYNC)SYNC.changed();}
+// かぞく どうき：SAVE.stk / SAVE.best は この たんまつの ぶん。ほかの たんまつの ぶんを たして 見せる
+const SYNC=window.KazokuSync?KazokuSync.init({app:'block',mine:()=>({stk:SAVE.stk,best:SAVE.best}),
+  onChange:()=>{if(typeof updBookBtn==='function'){updBookBtn();if($('#book').classList.contains('on'))showBook(S.bookFrom);}}}):null;
+function allStk(){const m={};const add=st=>{for(const i in st){const o=st[i];if(!o||STK[i]===undefined)continue;const c=m[i]||{n:0,k:false};m[i]={n:c.n+(+o.n||0),k:c.k||!!o.k};}};
+  add(SAVE.stk);if(SYNC)SYNC.others().forEach(o=>add(o.stk||{}));return m;}
+function allBest(bk){let v=SAVE.best[bk]||0;if(SYNC)SYNC.others().forEach(o=>{const x=+((o.best||{})[bk])||0;if(x>v)v=x;});return v;}
 
 /* ================= おと ================= */
 function wav(notes,vol,buzz){
@@ -554,7 +561,7 @@ function setGame(g){S.game=g;SAVE.game=g;save();
   $('#gdesc').textContent=GDESC[g];}
 function setView(v){S.view=v;SAVE.view=v;save();document.querySelectorAll('.view').forEach(b=>b.classList.toggle('sel',b.dataset.v===v));}
 function stkHTML(i,kira,cnt){return '<div class="stk'+(kira?' kira':'')+'">'+STK[i]+(cnt>1?'<span class="cnt">×'+cnt+'</span>':'')+'</div>';}
-function ownCount(){return Object.keys(SAVE.stk).length;}
+function ownCount(){return Object.keys(allStk()).length;}
 function updBookBtn(){$('#btnBook').textContent='シールちょう（'+ownCount()+'/'+STK.length+'）';}
 
 function start(mode){
@@ -742,16 +749,16 @@ function showResult(){
   let title='おしまい！', ex='', m='happy', sound='fan';
   $('#rscore').innerHTML=asked+'もん ちゅう <b>'+c+'</b>もん せいかい';
   if(S.game==='combo'){
-    const old=SAVE.best[bk]||0, rec=S.maxCombo>old;if(rec)SAVE.best[bk]=S.maxCombo;
+    const old=allBest(bk), rec=S.maxCombo>old;if(rec)SAVE.best[bk]=S.maxCombo;
     ex='<div>さいこう <b>'+S.maxCombo+'</b> れんぞく</div>'+(rec&&S.maxCombo>0?'<small>🎉 しんきろく！</small>':'<small>いままでの きろく：'+old+' れんぞく</small>');
   }else if(S.game==='star'){
-    const old=SAVE.best[bk]||0, rec=S.stars>old;if(rec)SAVE.best[bk]=S.stars;
+    const old=allBest(bk), rec=S.stars>old;if(rec)SAVE.best[bk]=S.stars;
     ex='<div>★ <b>'+S.stars+'</b> / '+(N*3)+'</div>'+(rec&&S.stars>0?'<small>🎉 しんきろく！</small>':'<small>いままでの きろく：★'+old+'</small>');
   }else if(S.game==='monster'){
     if(S.hp<=0){title='たおした！';ex='<div id="mon" style="--ms:min(16vh,30vw,150px)" class="beaten">'+MON_SVG+'</div><div>モンスターを やっつけた！</div>';sound='win';}
     else{title='にげられちゃった…';m='sad';ex='<div id="mon" style="--ms:min(16vh,30vw,150px)" class="laugh">'+MON_SVG+'</div><div>あと <b>'+S.hp+'</b>かい だった！</div>';}
   }else{
-    const no=STK.map((_,i)=>i).filter(i=>!SAVE.stk[i]);
+    const AS=allStk(), no=STK.map((_,i)=>i).filter(i=>!AS[i]);
     const id=no.length?no[Math.floor(Math.random()*no.length)]:Math.floor(Math.random()*STK.length);
     const kira=(c===N);const cur=SAVE.stk[id]||{n:0,k:false};
     SAVE.stk[id]={n:cur.n+1,k:cur.k||kira};
@@ -768,7 +775,8 @@ function showResult(){
 function showBook(from){
   S.bookFrom=from;
   $('#booktitle').textContent='シールちょう '+ownCount()+' / '+STK.length;
-  $('#bookgrid').innerHTML=STK.map((_,i)=>{const o=SAVE.stk[i];return o?stkHTML(i,o.k,o.n):'<div class="stk q">？</div>';}).join('');
+  const AS=allStk();
+  $('#bookgrid').innerHTML=STK.map((_,i)=>{const o=AS[i];return o?stkHTML(i,o.k,o.n):'<div class="stk q">？</div>';}).join('');
   show('book');
 }
 function toTitle(){token++;show('title');updBookBtn();demoStart();}
@@ -794,6 +802,7 @@ $('#btnAgain').addEventListener('click',()=>start(S.mode));
 $('#btnMenu').addEventListener('click',toTitle);
 $('#btnBook').addEventListener('click',()=>{snd('tap');showBook('title');});
 $('#btnBook2').addEventListener('click',()=>{snd('tap');showBook('result');});
+$('#btnSync').addEventListener('click',()=>{if(SYNC)SYNC.openPanel();});
 $('#btnBookBack').addEventListener('click',()=>{if(S.bookFrom==='result')show('result');else toTitle();});
 document.addEventListener('keydown',e=>{
   if(!$('#play').classList.contains('on'))return;
