@@ -845,7 +845,7 @@ function stkHTML(i,kira,cnt){return '<div class="stk'+(kira?' kira':'')+'">'+STK
 function ownCount(){return Object.keys(allStk()).length;}
 function updBookBtn(){$('#btnBook').textContent='シールちょう（'+ownCount()+'/'+STK.length+'）';
   if(typeof petState==='function'){const A=allCd(),open=PAL.some(p=>petState(p,A.g).s>=3),b=document.querySelector('.mode.chal');
-    if(b){b.classList.toggle('lock',!open);$('#chalsub').textContent=open?'むずかしい まぜまぜ・きんと ぎんの 👑カード':'🔒 でんせつの なかまが いると あそべるよ';}}}
+    if(b){b.classList.toggle('lock',!open);$('#chalsub').textContent=open?'むずかしい まぜまぜ・きんと ぎんの 👑カード':'🔒 さいきょうの なかまが いると あそべるよ';}}}
 
 function start(mode){
   S.mode=mode;S.list=makeList(mode);S.i=0;S.correct=0;S.tsum=0;S.tgoal=0;S.run=0;S.maxRun=0;S.miss=[];S.combo=0;S.maxCombo=0;S.stars=0;S.hp=MON_HP;
@@ -1133,7 +1133,7 @@ const CK=Object.keys(CARD);
 const PAL=[{k:'fire',n:'ほのおドラゴン',sub:'care'},{k:'speed',n:'いなずまウサギ',sub:'fire'},{k:'care',n:'ていねいフクロウ',sub:'speed'},
   {k:'carry',n:'くりあがりクマ',sub:'care'},{k:'borrow',n:'くりさがりクジラ',sub:'care'},{k:'mix',n:'まぜまぜカメレオン',sub:'fire'},{k:'panda',n:'がんばりパンダ',sub:'base'},{k:'star',n:'ながれぼしキツネ',secret:true}];
 // ひみつの なかま：カードでは そだたない。れんぞく せいかいの さいこう きろくで しんか（がめんには かかない）
-const SECN=[5,10,15,20];
+const SECN=[4,8,12,16,20];
 const SECM=['ari','hari','mix']; // かぞえるのは くりあがり あり・くりさがり あり・まぜまぜ だけ
 // モードごとの さいこう きろく（ほかの たんまつも ふくめて いちばん おおきい かず）
 function secTop(m){return Math.max(SAVE.sec.r[m].top||0,...OTH().map(o=>{const t=o.sec&&o.sec.top;return t&&typeof t==='object'?+t[m]||0:0;}));}
@@ -1143,12 +1143,14 @@ function secS(){const t=Math.min(...SECM.map(secTop));return SECN.filter(n=>t>=n
 const SECE={ari:'⏫',hari:'⏬',mix:'🔀'};
 function secDots(){return SECM.map(m=>{const r=Math.min(20,secTop(m));let h='';for(let i=0;i<20;i++)h+='<i class="'+(i<r?'on':'')+'"></i>';return '<div class="want sr"><span class="e">'+SECE[m]+'</span><span class="sdt">'+h+'</span></div>';}).join('');}
 const pnm=(p,s)=>p.secret&&s===0?'？？？':p.n;
-const BN=['たまご','こども','おとな','でんせつ','きわみ'];
-const TOP=4; // いちばん うえの だんかい（きわみ）
+// v10：6だん。さいごの だんの なまえは LASTN を かえれば ぜんぶ かわる
+const LASTN='きわみ';
+const BN=['たまご','こども','おとな','さいきょう','でんせつ',LASTN];
+const TOP=5; // いちばん うえの だんかい
 // v10：でんせつ → きわみ は じぶんの カード×10・きんの👑×2・ぎんの👑×3・🎁×5
 // がんばりパンダは 🎁だけで そだつ かわりに たくさん いる（ほかの なかまの ２〜３ばい）
-const PANDA=[{base:5},{base:10},{base:15},{base:30,crown:2,slv:3}];
-function need(p,s){if(p.k==='panda')return PANDA[s]||null;return s===0?{base:2}:s===1?{[p.k]:3,base:2}:s===2?{[p.k]:5,[p.sub]:2}:s===3?{[p.k]:10,crown:2,slv:3,base:5}:null;}
+const PANDA=[{base:5},{base:10},{base:15},{base:20,crown:1,slv:5},{base:30,crown:2,slv:3}];
+function need(p,s){if(p.k==='panda')return PANDA[s]||null;return s===0?{base:2}:s===1?{[p.k]:3,base:2}:s===2?{[p.k]:5,[p.sub]:2}:s===3?{[p.k]:7,crown:1,slv:5}:s===4?{[p.k]:10,crown:2,slv:3,base:5}:null;}
 function mixc(a,b,t){const h=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');}
 function flame(x,y,k,c){return '<path d="M'+x+','+y+' c'+(-9*k)+','+(-8*k)+' '+(-7*k)+','+(-20*k)+' '+(0)+','+(-30*k)+' c'+(2*k)+','+(10*k)+' '+(11*k)+','+(14*k)+' '+(7*k)+','+(30*k)+' z" fill="'+c+'"/>';}
 function spark(x,y,r,c){return '<path d="M'+x+','+(y-r)+' Q'+x+','+y+' '+(x+r)+','+y+' Q'+x+','+y+' '+x+','+(y+r)+' Q'+x+','+y+' '+(x-r)+','+y+' Q'+x+','+y+' '+x+','+(y-r)+'Z" fill="'+c+'"/>';}
@@ -1156,7 +1158,9 @@ const PCOL={fire:'#74c26f',speed:'#f4f1ee',care:'#b08860',carry:'#a0704c',borrow
 const PBG={fire:'#e3f6dc',speed:'#fff6c8',care:'#f3ecff',carry:'#ffe9d6',borrow:'#dff0fd',way:'#ffefd9',mix:'#f0e6ff',panda:'#e6f4dd',star:'#2d2a5a'};
 // v9：きわみ（s=4）は でんせつの すがたに にじの ひかり・きんの つばさ・ほうせきの かんむり
 function pSVG(k,s,size){
-  if(s<4)return pSVG0(k,s,size);
+  if(s<3)return pSVG0(k,s,size);
+  if(s===3)return pSaikyo(k,size);
+  if(s===4)return pSVG0(k,3,size);
   const sv=pSVG0(k,3,100),inner=sv.slice(sv.indexOf('>')+1,sv.lastIndexOf('</svg>')).replace(/<circle cx="50" cy="50" r="48"[^>]*\/>/,'');
   const C=['#ff6b6b','#ffd23f','#5ee08f','#5ec2ef','#b38cff','#ff8fd0'];let rays='';
   for(let i=0;i<12;i++){const a=i*30;rays+='<path d="M50,50 L'+(50+60*Math.cos((a-6)*Math.PI/180)).toFixed(1)+','+(50+60*Math.sin((a-6)*Math.PI/180)).toFixed(1)+' L'+(50+60*Math.cos((a+6)*Math.PI/180)).toFixed(1)+','+(50+60*Math.sin((a+6)*Math.PI/180)).toFixed(1)+' Z" fill="'+C[i%6]+'" opacity=".55"/>';}
@@ -1164,8 +1168,15 @@ function pSVG(k,s,size){
   const g='<circle cx="50" cy="50" r="49" fill="#fff8e1"/><g class="pa-spin">'+rays+'</g><circle cx="50" cy="50" r="40" fill="none" stroke="#ffd23f" stroke-width="2.5" opacity=".9"/>'
     +'<g class="pa-bob">'+wing(1)+wing(-1)+'</g>'+inner
     +'<g class="pa-tw"><path d="M36,14 L40,6 L45,13 L50,3 L55,13 L60,6 L64,14 Z" fill="#ffd23f" stroke="#b8860b" stroke-width="1.2"/><circle cx="50" cy="9" r="2.2" fill="#ff6b6b"/><circle cx="41" cy="11" r="1.6" fill="#5ec2ef"/><circle cx="59" cy="11" r="1.6" fill="#5ee08f"/></g>';
-  return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" role="img" aria-label="'+(PAL.find(z=>z.k===k)||{n:''}).n+' きわみ">'+g+'</svg>';
+  return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" role="img" aria-label="'+(PAL.find(z=>z.k===k)||{n:''}).n+' '+LASTN+'">'+g+'</svg>';
 }
+// v10：さいきょう（おとなの すがたが ちからを ためて オレンジの オーラに つつまれる）
+function pSaikyo(k,size){const sv=pSVG0(k,2,100),inner=sv.slice(sv.indexOf('>')+1,sv.lastIndexOf('</svg>')).replace(/<circle cx="50" cy="50" r="48"[^>]*\/>/,'');
+  let pts='';for(let i=0;i<32;i++){const a=i/32*Math.PI*2,r=i%2?37:47;pts+=(50+r*Math.cos(a)).toFixed(1)+','+(54+r*Math.sin(a)).toFixed(1)+' ';}
+  const g='<circle cx="50" cy="50" r="48" fill="#fff4e2"/><polygon points="'+pts+'" fill="#ffb347" opacity=".5" class="pa-glow"/><circle cx="50" cy="56" r="36" fill="#ffe0a8" opacity=".7"/>'
+    +'<g transform="translate(50 60) scale(1.1) translate(-50 -60)">'+inner+'</g>'
+    +'<g class="pa-tw"><path d="M14,40 l6,-4 -2,6 6,-3" stroke="#ff7a2f" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M86,40 l-6,-4 2,6 -6,-3" stroke="#ff7a2f" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>';
+  return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'" role="img" aria-label="'+(PAL.find(z=>z.k===k)||{n:''}).n+' さいきょう">'+g+'</svg>';}
 function pSVG0(k,s,size){
   const C=PCOL[k],D=mixc(C,'#000000',.3),L=mixc(C,'#ffffff',.6),st='stroke="'+D+'" stroke-width="2"';
   let g='<circle cx="50" cy="50" r="48" fill="'+(s===3?PBG[k]:'#ffffff')+'"/>';
@@ -1240,19 +1251,19 @@ function petState(p,G){if(p.secret)return {s:secS(),nd:null,fed:{},secret:true};
 // とけいネコ（v8まで）に あげた カードは はこに もどす
 function boxOf(A){const b={};CK.forEach(k=>{let n=A.e[k]||0;for(const p in A.g)if(PAL.some(z=>z.k===p))n-=(A.g[p][k]||0);b[k]=Math.max(0,n);});return b;}
 let PSEL=null;
-function wantHTML(st,box){if(!st.nd)return '<div class="want">🌈 きわみ！ さいごまで そだったよ</div>';
+function wantHTML(st,box){if(!st.nd)return '<div class="want">🌈 '+LASTN+'！ さいごまで そだったよ</div>';
   return Object.keys(st.nd).map(k=>{const v=st.nd[k],h=st.fed[k],left=v-h;
     return '<div class="want"><span class="e">'+CARD[k].e+'</span><span class="dt">'+'●'.repeat(h)+'◯'.repeat(left)+'</span><span class="lf'+(left?'':' ok')+'">'+(left?'あと '+left:'OK')+'</span>'+(left&&box[k]?'<span class="hb">（はこに '+box[k]+'）</span>':'')+'</div>';}).join('');}
 function renderPals(){
   const A=allCd(),box=boxOf(A);if(PSEL&&!box[PSEL])PSEL=null;
   $('#tray').innerHTML=CK.map(k=>'<button class="cd'+(PSEL===k?' sel':'')+'" data-card="'+k+'"'+(box[k]?'':' disabled')+'>'+CARD[k].e+'<small>'+CARD[k].n+'</small><span class="n">×'+box[k]+'</span></button>').join('');
   let done=0,kw=0;
-  $('#palgrid').innerHTML=PAL.map(p=>{const st=petState(p,A.g);if(st.s>=3)done++;if(st.s>=4)kw++;
+  $('#palgrid').innerHTML=PAL.map(p=>{const st=petState(p,A.g);if(st.s>=4)done++;if(st.s>=5)kw++;
     const want=PSEL&&st.nd&&st.nd[PSEL]&&st.fed[PSEL]<st.nd[PSEL];
     return '<button class="pal'+(want?' on':PSEL?' dim':'')+'" data-pal="'+p.k+'"><div class="ph">'+pSVG(p.k,st.s,76)+'<div class="nm">'+pnm(p,st.s)+'<small>いま：'+BN[st.s]+'</small>'
-      +'<div class="pstg">'+[0,1,2,3,4].map(i=>'<span style="opacity:'+(i<=st.s?1:.3)+'">'+(p.secret&&i>st.s?'<span style="display:inline-block;width:22px;text-align:center">？</span>':pSVG(p.k,i,22))+'</span>').join('›')+'</div></div></div>'
+      +'<div class="pstg">'+[0,1,2,3,4,5].map(i=>'<span style="opacity:'+(i<=st.s?1:.3)+'">'+(p.secret&&i>st.s?'<span style="display:inline-block;width:22px;text-align:center">？</span>':pSVG(p.k,i,22))+'</span>').join('›')+'</div></div></div>'
       +(p.secret?(st.s<TOP?'<div class="want">✨ '+(st.s===0?'どうしたら かえるのかな…？':'どうしたら しんか するのかな…？')+'</div>'+secDots():wantHTML(st,box)):(st.nd?'<small>「'+BN[st.s+1]+'」に なるのに ほしい カード</small>':'')+wantHTML(st,box))+'</button>';}).join('');
-  $('#pdone').textContent='でんせつ '+done+' / '+PAL.length+(kw?'　きわみ '+kw:'')+'　（なかまを タップすると しんかを みかえせる）';
+  $('#pdone').textContent='でんせつ '+done+' / '+PAL.length+(kw?'　'+LASTN+' '+kw:'')+'　（なかまを タップすると しんかを みかえせる）';
   const tot=CK.reduce((a,k)=>a+box[k],0);
   if(!$('#pguide').dataset.msg)$('#pguide').textContent=PSEL?CT(PSEL)+' を えらんだよ。ひかって いる なかまを タップして あげよう'
     :tot?'① はこの カードを タップ → ② あげたい なかまを タップ':'カードは まだ ないよ。10もん やると くばられるよ';
@@ -1264,7 +1275,7 @@ function give(pk){
   if(!PSEL){snd('tap');showRoom(p);return;}
   const A=allCd(),box=boxOf(A),st=petState(p,A.g),k=PSEL;
   if(p.secret&&st.s<TOP){snd('tap');guide('✨ '+pnm(p,st.s)+'は カードを ほしがって いないみたい…');renderPals();return;}
-  if(!st.nd){guide('🌈 '+p.n+'は もう きわみ！');renderPals();return;}
+  if(!st.nd){guide('🌈 '+p.n+'は もう '+LASTN+'！');renderPals();return;}
   if(!box[k]){PSEL=null;renderPals();return;}
   if(!st.nd[k]||st.fed[k]>=st.nd[k]){snd('tap');guide(CT(k)+' は いま いらないみたい。'+p.n+'が ほしいのは '+Object.keys(st.nd).filter(z=>st.fed[z]<st.nd[z]).map(CT).join(' '));renderPals();return;}
   const g=SAVE.cd.give[p.k]=SAVE.cd.give[p.k]||{};g[k]=(g[k]||0)+1;save();
@@ -1321,17 +1332,17 @@ function evolve(p,s0,s1,opt){
     ev.classList.add('charge','done');
     setTimeout(()=>nw.classList.add('hop'),skip?0:900);
     const sk=ev.querySelector('.skip');if(sk)sk.remove();
-    snd(s1>=3?'win':'fan');
+    snd(s1>=4?'win':'fan');
     if(s1===TOP&&!skip)setTimeout(()=>{if(ev.classList.contains('on'))stars();},300);
-    cap.innerHTML='<b>'+(s1===TOP?'きわみに なった！！':s1===3?'でんせつに なった！':'しんか した！')+'</b><div class="m">'+(opt.n2||p.n)+'が「'+BN[s1]+'」に なったよ</div><button class="jb main" id="evoOk">'+(opt.btn||'やったね！')+'</button>';
+    cap.innerHTML='<b>'+(s1===TOP?LASTN+'に なった！！':s1>=3?BN[s1]+'に なった！':'しんか した！')+'</b><div class="m">'+(opt.n2||p.n)+'が「'+BN[s1]+'」に なったよ</div><button class="jb main" id="evoOk">'+(opt.btn||'やったね！')+'</button>';
     $('#evoOk').addEventListener('click',()=>{snd('tap');ev.className='';ev.innerHTML='';if(opt.onClose)opt.onClose();else renderPals();});
   }
 }
 // しんかに いる カードを アイコンと かずで（gotは いま あげて ある かず）
 function needChips(nd,got){return Object.keys(nd).map(k=>{const ok=got&&(got[k]||0)>=nd[k];return '<span class="nc'+(ok?' ok':'')+'">'+CARD[k].e+'<b>'+(got&&!ok?(got[k]||0)+'/':'')+nd[k]+'</b></span>';}).join('')+'<span class="ntot">ぜんぶで '+Object.values(nd).reduce((a,b)=>a+b,0)+'まい</span>';}
 function showNeed(){const A=allCd();
-  let h='<tr><th></th>'+[1,2,3,4].map(i=>'<th>➡ '+BN[i]+'</th>').join('')+'</tr>';
-  PAL.forEach(p=>{const st=petState(p,A.g);h+='<tr><td class="pn">'+pSVG(p.k,st.s,34)+' <small>'+pnm(p,st.s)+'</small></td>'+(p.secret?[0,1,2,3].map(s=>'<td class="'+(s<st.s?'dn':'')+'">'+(s<st.s?'✅':'？')+'</td>').join(''):[0,1,2,3].map(s=>'<td class="'+(s<st.s?'dn':'')+'">'+(s<st.s?'✅<br>':'')+Object.keys(need(p,s)).map(k=>'<span class="nc">'+CARD[k].e+'<b>'+need(p,s)[k]+'</b></span>').join('')+'</td>').join(''))+'</tr>';});
+  let h='<tr><th></th>'+[1,2,3,4,5].map(i=>'<th>➡ '+BN[i]+'</th>').join('')+'</tr>';
+  PAL.forEach(p=>{const st=petState(p,A.g);h+='<tr><td class="pn">'+pSVG(p.k,st.s,34)+' <small>'+pnm(p,st.s)+'</small></td>'+(p.secret?[0,1,2,3,4].map(s=>'<td class="'+(s<st.s?'dn':'')+'">'+(s<st.s?'✅':'？')+'</td>').join(''):[0,1,2,3,4].map(s=>'<td class="'+(s<st.s?'dn':'')+'">'+(s<st.s?'✅<br>':'')+Object.keys(need(p,s)).map(k=>'<span class="nc">'+CARD[k].e+'<b>'+need(p,s)[k]+'</b></span>').join('')+'</td>').join(''))+'</tr>';});
   $('#ntab').innerHTML=h;show('need');$('#need').scrollTop=0;}
 $('#btnNeed').addEventListener('click',()=>{snd('tap');showNeed();});
 $('#btnNeedBack').addEventListener('click',()=>{snd('tap');show('pals');});
