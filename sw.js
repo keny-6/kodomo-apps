@@ -1,12 +1,12 @@
 // あそびば オフライン用サービスワーカー
 // アプリを更新したら VERSION を変える → 次にネットにつながったとき自動で新しい版に入れかわる
-const VERSION = '2026-12-07-9';
+const VERSION = '2026-12-07-10';
 const CACHE = 'asobiba-' + VERSION;
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'version.txt', 'home-btn.js', 'kazoku-sync.js',
   'apple-touch-icon.png', 'icon-192.png', 'icon-512.png',
   'apps/tashihiki-17.html', 'apps/keisan-timeattack-7.html',
-  'apps/block-tashizan-8.html', 'apps/tokei-battle-9.html'
+  'apps/block-tashizan-9.html', 'apps/tokei-battle-9.html'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
