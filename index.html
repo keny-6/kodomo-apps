@@ -59,9 +59,9 @@ a.tile:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(201,69,95,.12)}
     <div class="ico">⏱️</div>
     <div><div class="nm">けいさん<br>タイムアタック</div><div class="ds">なんびょうで とけるかな？</div><span class="vr">v7</span></div>
   </a>
-  <a class="tile c3" href="apps/block-tashizan-6.html">
+  <a class="tile c3" href="apps/block-tashizan-7.html">
     <div class="ico">🧱</div>
-    <div><div class="nm">たしざん・ひきざん<br>シール・カード</div><div class="ds">ブロック・そろばん・さくらんぼで しくみを みよう<br>シールと カードで なかまが そだつ</div><span class="vr">v6</span></div>
+    <div><div class="nm">たしざん・ひきざん<br>シール・カード</div><div class="ds">ブロック・そろばん・さくらんぼで しくみを みよう<br>シールと カードで なかまが そだつ</div><span class="vr">v7</span></div>
   </a>
   <a class="tile c4" href="apps/tokei-battle.html">
     <div class="ico">🕒</div>
@@ -73,6 +73,11 @@ a.tile:active{transform:translateY(5px);box-shadow:0 3px 0 rgba(201,69,95,.12)}
 <details class="hist">
   <summary>📝 こうしんの きろく（おとな むけ）</summary>
   <div class="hl">
+    <section>
+      <h3>2026-12-07-7 <small>2026年12月7日</small></h3>
+      <p><b>実装：</b>なし（「たしざん・ひきざん シール・カード」v7：タップの はんのうを はやく）。</p>
+      <p><b>変更：</b>おとの ならしかたを &lt;audio&gt; から Web Audio に（iPad の Safari は &lt;audio&gt; の 再生が おくれやすく、タップが おそく かんじる原因に なっていた。マナースイッチが 入っていても 鳴る設定つき。さいしょの タップで 音を 36こ じゅんびする 重い処理も なくした）。すうじキー・けす・🆗 は おした しゅんかんに へこむように（iPad は ボタンの へこみ表示が おくれる／出ないことが あるため）。そろばんの たまの うごきを 0.15秒→0.07秒に。記録・シールちょうは v6 のものを そのまま引きつぐ。v6 の ファイルは残し、オフライン用の保存からは外した。</p>
+    </section>
     <section>
       <h3>2026-12-07-6 <small>2026年12月7日</small></h3>
       <p><b>実装：</b>けいさんタイムアタック v7（v6 をさらに軽く）。音を Web Audio で鳴らすように変更（音の部品35こ・WAV変換をなくし、起動も速く。マナースイッチが入っていても鳴る設定つき）。</p>
