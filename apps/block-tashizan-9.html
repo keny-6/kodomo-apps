@@ -282,6 +282,10 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 .want{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:1px 0;}
 .want .e{font-size:1.4em;line-height:1.1;}
 .want .dt{letter-spacing:1px;color:var(--cherry);}
+.want .sdt{display:grid;grid-template-columns:repeat(20,auto);gap:3px;justify-content:start;}
+.sdt i{width:min(1.6vh,2.4vw,13px);aspect-ratio:1;border-radius:50%;border:1.5px solid #7a6ad8;box-sizing:border-box;}
+.sdt i:nth-child(5n){margin-right:4px;}
+.sdt i.on{background:#7a6ad8;}
 .want .lf{font-weight:bold;color:var(--cherry);font-size:.9em;}
 .want .lf.ok{color:#2e8b3e;}
 .want .hb{font-size:.8em;opacity:.65;}
@@ -304,7 +308,7 @@ button{font-family:inherit;color:inherit;border:none;cursor:pointer;}
 .mode.chal small{white-space:normal;}
 .mode.mix b{color:var(--cherry);line-height:1.15;}
 .mode.mix b span{color:#8e6fc9;}
-.mode.mix b i{font-style:normal;color:var(--ink);}
+.mode.mix b i{font-style:normal;color:var(--ink);opacity:.75;}
 @media (orientation:landscape){.modes{grid-template-columns:repeat(3,auto);}.mode{width:min(28vw,34vh,300px);}.mode.mix{grid-column:3;grid-row:1 / span 2;}}
 @media (orientation:portrait){.mode.mix{grid-column:1 / -1;width:auto;}.mode.mix b br{display:none;}}
 .mode.chal b{color:#b8860b;}
@@ -1127,6 +1131,8 @@ const SECN=[5,10,15,20];
 const SECM=['ari','hari','mix']; // かぞえるのは くりあがり あり・くりさがり あり・まぜまぜ だけ
 function secTop(){return Math.max(SAVE.sec.top||0,...OTH().map(o=>+(o.sec&&o.sec.top)||0));}
 function secS(){const t=secTop();return SECN.filter(n=>t>=n).length;}
+// ひみつの なかまの まる20こ：いまの れんぞく（まちがえると 0に もどる）を ●で みせる。せつめいは かかない
+function secDots(){const r=Math.min(20,SAVE.sec.run||0);let h='';for(let i=0;i<20;i++)h+='<i class="'+(i<r?'on':'')+'"></i>';return '<div class="want"><span class="sdt">'+h+'</span></div>';}
 const pnm=(p,s)=>p.secret&&s===0?'？？？':p.n;
 const BN=['たまご','こども','おとな','でんせつ','きわみ'];
 const TOP=4; // いちばん うえの だんかい（きわみ）
@@ -1236,7 +1242,7 @@ function renderPals(){
     const want=PSEL&&st.nd&&st.nd[PSEL]&&st.fed[PSEL]<st.nd[PSEL];
     return '<button class="pal'+(want?' on':PSEL?' dim':'')+'" data-pal="'+p.k+'"><div class="ph">'+pSVG(p.k,st.s,76)+'<div class="nm">'+pnm(p,st.s)+'<small>いま：'+BN[st.s]+'</small>'
       +'<div class="pstg">'+[0,1,2,3,4].map(i=>'<span style="opacity:'+(i<=st.s?1:.3)+'">'+(p.secret&&i>st.s?'<span style="display:inline-block;width:22px;text-align:center">？</span>':pSVG(p.k,i,22))+'</span>').join('›')+'</div></div></div>'
-      +(p.secret?(st.s<TOP?'<div class="want">✨ '+(st.s===0?'どうしたら かえるのかな…？':'どうしたら しんか するのかな…？')+'</div>':wantHTML(st,box)):(st.nd?'<small>「'+BN[st.s+1]+'」に なるのに ほしい カード</small>':'')+wantHTML(st,box))+'</button>';}).join('');
+      +(p.secret?(st.s<TOP?'<div class="want">✨ '+(st.s===0?'どうしたら かえるのかな…？':'どうしたら しんか するのかな…？')+'</div>'+secDots():wantHTML(st,box)):(st.nd?'<small>「'+BN[st.s+1]+'」に なるのに ほしい カード</small>':'')+wantHTML(st,box))+'</button>';}).join('');
   $('#pdone').textContent='でんせつ '+done+' / '+PAL.length+(kw?'　きわみ '+kw:'')+'　（なかまを タップすると しんかを みかえせる）';
   const tot=CK.reduce((a,k)=>a+box[k],0);
   if(!$('#pguide').dataset.msg)$('#pguide').textContent=PSEL?CARD[PSEL].e+' を えらんだよ。ひかって いる なかまを タップして あげよう'
