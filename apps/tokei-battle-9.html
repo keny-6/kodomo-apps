@@ -357,6 +357,9 @@ button{font-family:inherit;color:var(--ink);min-width:0}
 .hnote{grid-column:1 / -1;background:#fff3d6;border:3px solid var(--ink);border-radius:18px;padding:min(1.6vw,12px) min(2.4vw,18px);font-size:min(calc(var(--vh)*2),3.4vw,16px);line-height:1.6}
 .hnote b{display:block;font-size:1.15em;margin-bottom:2px}
 .hnote ul{margin:0;padding-left:1.2em}
+#sc-two.coop .hpline{display:none}
+#sc-two.coop .midmsg{min-width:min(34vw,230px);font-size:min(calc(var(--vh)*2.4),3.6vw,20px)}
+.half .pscore{font-weight:bold;color:var(--leafdark);margin-left:8px}
 
 /* ---------- ちいさい がめん（iPhone など） ---------- */
 @media (max-width:620px){
@@ -392,16 +395,14 @@ button{font-family:inherit;color:var(--ink);min-width:0}
       <div class="mgroup">
         <div class="mlabel">よむ<small>なんじ？</small></div>
         <div class="mbtns">
-          <button class="modebtn" data-mode="drill" data-cat="よむ"><span class="mthumb" data-thumb="drill"></span>ひとりで<span class="mhint">とけいを よむ 10もん</span></button>
-          <button class="modebtn" data-mode="ai" data-cat="よむ"><span class="mthumb" data-thumb="ai"></span>AIと バトル<span class="mhint">はやいほど つよい</span></button>
-          <button class="modebtn" data-mode="two" data-cat="よむ"><span class="mthumb" data-thumb="two"></span>ふたりで<span class="mhint">むかいあって はやおし</span></button>
+          <button class="modebtn" data-mode="drill" data-cat="ひとり"><span class="mthumb" data-thumb="drill"></span>ひとりで<span class="mhint">10もん れんしゅう</span></button>
         </div>
       </div>
       <div class="mgroup">
-        <div class="mlabel">あわせる<small>うごかす</small></div>
+        <div class="mlabel">ふたり<small>はんぶんこ</small></div>
         <div class="mbtns">
-          <button class="modebtn" data-mode="set" data-cat="あわせる"><span class="mthumb" data-thumb="set"></span>ひとりで<span class="mhint">はりを あわせる 10もん</span></button>
-          <button class="modebtn" data-mode="setai" data-cat="あわせる"><span class="mthumb" data-thumb="setai"></span>AIと バトル<span class="mhint">はやいほど つよい</span></button>
+          <button class="modebtn" data-mode="two" data-cat="ふたり"><span class="mthumb" data-thumb="two"></span>たいせん<span class="mhint">はやく こたえた ほうが こうげき</span></button>
+          <button class="modebtn" data-mode="coop" data-cat="ふたり"><span class="mthumb" data-thumb="coop"></span>きょうりょく<span class="mhint">ふたりで モンスターを たおそう</span></button>
         </div>
       </div>
       <div class="mgroup">
@@ -453,35 +454,36 @@ button{font-family:inherit;color:var(--ink);min-width:0}
       <div class="group" id="groupLevel">
         <div class="glabel">レベル</div>
         <div class="opts" id="optLevel">
-          <button class="opt" data-v="1"><span class="mini" data-clock="3:0"></span><span>レベル1<span class="ex">ちょうど　れい：3じ</span></span></button>
-          <button class="opt" data-v="2"><span class="mini" data-clock="3:30"></span><span>レベル2<span class="ex">30ぷんも　れい：3じ30ぷん</span></span></button>
-          <button class="opt" data-v="3"><span class="mini" data-clock="3:35"></span><span>レベル3<span class="ex">5ふんきざみ　れい：3じ35ぷん</span></span></button>
+          <button class="opt" data-v="1"><span class="mini" data-clock="3:0:1"></span><span>レベル1<span class="ex">ちょうど（3じ）</span></span></button>
+          <button class="opt" data-v="2"><span class="mini" data-clock="3:30:1"></span><span>レベル2<span class="ex">30ぷんも（3じ30ぷん）</span></span></button>
+          <button class="opt" data-v="3"><span class="mini" data-clock="3:35:1"></span><span>レベル3<span class="ex">5ふんきざみ・すうじ あり</span></span></button>
+          <button class="opt" data-v="4"><span class="mini" data-clock="3:35:0"></span><span>レベル4<span class="ex">5ふんきざみ・すうじ なし</span></span></button>
         </div>
-        <div class="gnote" id="levelNote">あと・まえの もんだい：レベル1＝1じかん／レベル2＝30ぷん・1じかん／レベル3＝5〜30ぷん・1じかん</div>
+        <div class="gnote" id="levelNote">あと・まえの もんだい：レベル1＝1じかん／レベル2＝30ぷん・1じかん／レベル3・4＝5〜30ぷん・1じかん</div>
       </div>
       <div class="group" id="groupAns">
         <div class="glabel">こたえかた</div>
         <div class="opts" id="optAns">
-          <button class="opt" data-v="text"><span>もじで えらぶ<span class="ex">「3じ15ふん」を タップ</span></span></button>
-          <button class="opt" data-v="face"><span class="mini" data-clock="3:15"></span><span>とけいで えらぶ<span class="ex">4つの とけいから タップ</span></span></button>
+          <button class="opt" data-v="text"><span>もじで えらぶ<span class="ex">「この とけいは なんじ？」</span></span></button>
+          <button class="opt" data-v="face"><span class="mini" data-clock="3:15:1"></span><span>とけいで えらぶ<span class="ex">「3じ15ふんの とけいは どれ？」</span></span></button>
           <button class="opt" data-v="mix"><span>ミックス<span class="ex">りょうほう でる</span></span></button>
         </div>
       </div>
-      <div class="group" id="groupHint">
+      <div class="group" id="groupHint" style="display:none">
         <div class="glabel">グリグリどけい<span class="ghint">あと・まえの よこに だす</span></div>
         <div class="opts" id="optHint">
           <button class="opt" data-v="1"><span>あり</span></button>
           <button class="opt" data-v="0"><span>なし</span></button>
         </div>
       </div>
-      <div class="group" id="groupMin">
+      <div class="group" id="groupMin" style="display:none">
         <div class="glabel">ふんの すうじ<span class="ghint">5・10・15…</span></div>
         <div class="opts" id="optMin">
           <button class="opt" data-v="1"><span class="mini" data-clock="3:35:1"></span><span>あり</span></button>
           <button class="opt" data-v="0"><span class="mini" data-clock="3:35:0"></span><span>なし</span></button>
         </div>
       </div>
-      <div class="group" id="groupAi">
+      <div class="group" id="groupAi" style="display:none">
         <div class="glabel">AIの つよさ<span class="ghint">つよいほど じかんが みじかい</span></div>
         <div class="opts" id="optAi">
           <button class="opt" data-v="1">1</button><button class="opt" data-v="2">2</button><button class="opt" data-v="3">3</button>
@@ -618,30 +620,23 @@ button{font-family:inherit;color:var(--ink);min-width:0}
       <div class="ttitle">あそびかた</div>
     </div>
     <div class="howbody">
-      <div class="hcard"><span class="mthumb" data-thumb="drill"></span><div class="hname"><span class="hcat">よむ</span>ひとりで</div>
-        <div class="hdesc">とけいを みて「なんじ？」を 4つから えらぶよ。10もん れんしゅう。せっていで「4つの とけいから えらぶ」や「15ふん あとは なんじ？」にも できるよ。</div>
+      <div class="hcard"><span class="mthumb" data-thumb="drill"></span><div class="hname"><span class="hcat">ひとり</span>ひとりで</div>
+        <div class="hdesc">10もん れんしゅう。「この とけいは なんじ？」を 4つから えらんだり、「3じ15ふんの とけいは どれ？」を 4つの とけいから えらんだり するよ。「15ふん まえは なんじ？」の もんだいも あるよ。</div>
         <button class="hgo" data-go="drill">これで あそぶ ▶</button></div>
-      <div class="hcard"><span class="mthumb" data-thumb="ai"></span><div class="hname"><span class="hcat">よむ</span>AIと バトル</div>
-        <div class="hdesc">AIと こうたいで こうげき・ぼうぎょ。はやく せいかいするほど おおきい ダメージ！ さきに あいての HPを 0に したら かち。AIの つよさは 1〜6。</div>
-        <button class="hgo" data-go="ai">これで あそぶ ▶</button></div>
-      <div class="hcard"><span class="mthumb" data-thumb="two"></span><div class="hname"><span class="hcat">よむ</span>ふたりで</div>
-        <div class="hdesc">iPadを まんなかに おいて、むかいあって あそぶよ。おなじ もんだいを さきに せいかいした ほうが こうげき！</div>
+      <div class="hcard"><span class="mthumb" data-thumb="two"></span><div class="hname"><span class="hcat">ふたり</span>たいせん</div>
+        <div class="hdesc">iPadを まんなかに おいて、むかいあって あそぶよ。おなじ もんだいを さきに せいかいした ほうが こうげき！ あいての HPを 0に したら かち。</div>
         <button class="hgo" data-go="two">これで あそぶ ▶</button></div>
-      <div class="hcard"><span class="mthumb" data-thumb="set"></span><div class="hname"><span class="hcat">あわせる</span>ひとりで</div>
-        <div class="hdesc">「7じ15ふんに あわせてね」。◀ ▶ ボタンや ゆびで はりを うごかして「けってい！」。「15ふん すすめてね」の もんだいも あるよ。</div>
-        <button class="hgo" data-go="set">これで あそぶ ▶</button></div>
-      <div class="hcard"><span class="mthumb" data-thumb="setai"></span><div class="hname"><span class="hcat">あわせる</span>AIと バトル</div>
-        <div class="hdesc">あわせる もんだいで AIと バトル。はやく あわせるほど おおきい ダメージ！</div>
-        <button class="hgo" data-go="setai">これで あそぶ ▶</button></div>
+      <div class="hcard"><span class="mthumb" data-thumb="coop"></span><div class="hname"><span class="hcat">ふたり</span>きょうりょく</div>
+        <div class="hdesc">むかいあって、ふたりで モンスター 👾 を たおそう。それぞれに べつの もんだいが でるよ。どちらかが せいかいするたびに モンスターが よわる。じかんの うちに 10かい せいかいしたら クリア！</div>
+        <button class="hgo" data-go="coop">これで あそぶ ▶</button></div>
       <div class="hcard"><span class="mthumb" data-thumb="free"></span><div class="hname"><span class="hcat">あそぶ</span>グリグリどけい</div>
         <div class="hdesc">もんだいは なし。ゆびで はりを じゆうに うごかそう。「よみかたを みる」で なんじか わかるよ。</div>
         <button class="hgo" data-go="free">これで あそぶ ▶</button></div>
       <div class="hnote"><b>⚙ スタートの まえに えらべること</b>
         <ul>
           <li>もんだいの しゅるい：いまの じかん ／ なんぷん あと・まえ ／ ミックス</li>
-          <li>レベル：1＝ちょうど（3じ）　2＝30ぷんも（3じ30ぷん）　3＝5ふんきざみ（3じ35ぷん）</li>
-          <li>こたえかた：もじで えらぶ ／ とけいで えらぶ ／ ミックス（「よむ」だけ）</li>
-          <li>ふんの すうじ（5・10・15…）を とけいに だす・ださない</li>
+          <li>レベル：1＝ちょうど（3じ）　2＝30ぷんも（3じ30ぷん）　3＝5ふんきざみ（3じ35ぷん）　4＝5ふんきざみで ふんの すうじ なし</li>
+          <li>こたえかた：もじで えらぶ ／ とけいで えらぶ ／ ミックス</li>
         </ul></div>
     </div>
   </section>
@@ -893,10 +888,12 @@ function sndPi(){ SND.play('pi'); }
    5. ゲームの じょうたい
    ========================================================= */
 var AI_LV = [ {t: 34, a: 30, dmg: 15}, {t: 30, a: 25, dmg: 18}, {t: 25, a: 21, dmg: 20}, {t: 21, a: 17, dmg: 22}, {t: 17, a: 14, dmg: 25}, {t: 14, a: 11, dmg: 28} ];
-var TWO_LIMIT = {1: 22, 2: 26, 3: 32};
+var TWO_LIMIT = {1: 22, 2: 26, 3: 32, 4: 32};
+var COOP_HP = 10, COOP_LIMIT = {1: 60, 2: 70, 3: 90, 4: 90};
 var MAXHP = 300, QTOTAL = 10;
 var S = {
-  mode: 'drill', level: 1, kind: 'mix', ans: 'mix', showMin: true, useHint: true, aiLv: 3,
+  mode: 'drill', level: 1, kind: 'mix', ans: 'mix', showMin: true, useHint: false, aiLv: 3,
+  qA: null, qB: null, coopHp: 0, coopA: 0, coopB: 0,
   q: null, lastKey: '', qIndex: 0, correct: 0, miss: 0, tries: 0, startAt: 0,
   qStart: 0, limit: 0, locked: false, turn: 'attack',
   hpYou: MAXHP, hpAi: MAXHP, hpA: MAXHP, hpB: MAXHP, lockA: false, lockB: false, resolved: false,
@@ -904,7 +901,8 @@ var S = {
 };
 function pickKind(){ return (S.kind === 'mix') ? ((Math.random() < 0.5) ? 'now' : 'delta') : S.kind; }
 function pickAns(){ return (S.ans === 'mix') ? ((Math.random() < 0.5) ? 'text' : 'face') : S.ans; }
-function newQuestion(){ S.q = makeQuestion(S.level, pickKind(), pickAns(), S.lastKey); S.lastKey = S.q.key; return S.q; }
+function genLevel(){ return Math.min(S.level, 3); }
+function newQuestion(){ S.showMin = (S.level < 4); S.q = makeQuestion(genLevel(), pickKind(), pickAns(), S.lastKey); S.lastKey = S.q.key; return S.q; }
 function show(id){ $$('.screen').forEach(function(el){ el.classList.remove('active'); }); $(id).classList.add('active'); setVH(); }
 
 function stopTimer(){ if(S.timer){ clearInterval(S.timer); S.timer = null; } }
@@ -1021,8 +1019,8 @@ function renderGame(){
   $('#qChoices').className = c.cls;
   $('#qChoices').innerHTML = c.html;
 }
-function renderHalf(side){
-  var q = S.q, c = choicesHTML(q, S.showMin), half = $('#half-' + side);
+function renderHalf(side, qq){
+  var q = qq || S.q, c = choicesHTML(q, S.showMin), half = $('#half-' + side);
   $('#pr-' + side).innerHTML = promptHTML(q, S.level);
   $('#ck-' + side).innerHTML = showsClock(q) ? clockSVG(q.baseH, q.baseM, S.showMin) : '';
   if(q.ansStyle === 'face') half.classList.add('bigchoice'); else half.classList.remove('bigchoice');
@@ -1149,7 +1147,7 @@ function endBattle(){
 /* =========================================================
    10. よむ：ふたりバトル
    ========================================================= */
-function startTwo(){ S.hpA = MAXHP; S.hpB = MAXHP; S.lastKey = ''; S.running = true; updateHpTwo(); show('#sc-two'); twoTurn(); }
+function startTwo(){ $('#sc-two').classList.remove('coop'); S.hpA = MAXHP; S.hpB = MAXHP; S.lastKey = ''; S.running = true; updateHpTwo(); show('#sc-two'); twoTurn(); }
 function twoTurn(){
   if(!S.running) return;
   if(S.hpA <= 0 || S.hpB <= 0){ endTwo(); return; }
@@ -1188,6 +1186,54 @@ function endTwo(){
   $('#rTitle').textContent = win + ' の かち！'; $('#rStars').textContent = '★★★';
   $('#rLine1').textContent = '1P の HP　' + S.hpA; $('#rLine2').textContent = '2P の HP　' + S.hpB;
   SND.play('tada'); show('#sc-result');
+}
+
+/* =========================================================
+   10b. ふたりで きょうりょく（バージョン9）
+   めいめいに べつの もんだい。せいかい 1つで モンスターの HP が 1 へる。
+   ========================================================= */
+function coopMsg(){ $('#twoMsg').textContent = '👾 のこり ' + S.coopHp + '　1P ○' + S.coopA + '　2P ○' + S.coopB; }
+function coopNew(side){
+  if(!S.running) return;
+  newQuestion(); S['q' + side] = S.q;
+  if(side === 'A') S.lockA = false; else S.lockB = false;
+  renderHalf(side, S['q' + side]);
+}
+function startCoop(){
+  S.running = true; S.resolved = false; S.lastKey = ''; S.coopHp = COOP_HP; S.coopA = 0; S.coopB = 0; S.startAt = Date.now();
+  $('#sc-two').classList.add('coop'); show('#sc-two'); coopNew('A'); coopNew('B'); coopMsg();
+  startTimer(COOP_LIMIT[S.level] * 1000, $('#twoTimerFill'), $('#twoTimer'), coopTimeout);
+}
+function coopAnswer(side, i, btn){
+  if(S.resolved || !S.running) return;
+  if(side === 'A' ? S.lockA : S.lockB) return;
+  var q = S['q' + side], box = $('#ch-' + side); S.q = q;
+  if(side === 'A') S.lockA = true; else S.lockB = true;
+  if(q.choices[i].correct){
+    btn.classList.add('ok'); lockAll(box); sndOk();
+    S.coopHp = Math.max(0, S.coopHp - 1); if(side === 'A') S.coopA++; else S.coopB++;
+    coopMsg(); SND.play('hit');
+    if(S.coopHp <= 0){ coopEnd(true); return; }
+    setTimeout(function(){ if(!S.resolved) coopNew(side); }, 700);
+  }else{
+    btn.classList.add('ng'); markCorrect(box); lockAll(box); sndNg();
+    setTimeout(function(){ if(!S.resolved) coopNew(side); }, 1600);
+  }
+}
+function coopTimeout(){ if(S.resolved) return; coopEnd(false); }
+function coopEnd(win){
+  S.resolved = true; S.running = false; stopTimer();
+  lockAll($('#ch-A')); lockAll($('#ch-B'));
+  var sec = Math.round((Date.now() - S.startAt) / 1000);
+  $('#twoMsg').textContent = win ? 'やったね！ たおした！' : 'じかん ぎれ…';
+  setTimeout(function(){
+    $('#sc-two').classList.remove('coop');
+    $('#rTitle').textContent = win ? 'ふたりで たおした！' : 'あと ' + S.coopHp + 'かい だった！';
+    $('#rStars').textContent = win ? (sec <= COOP_LIMIT[S.level] * 0.6 ? '★★★' : '★★☆') : '☆☆☆';
+    $('#rLine1').textContent = '1P ○' + S.coopA + '　2P ○' + S.coopB;
+    $('#rLine2').textContent = win ? ('タイム　' + sec + 'びょう') : ('モンスター のこり ' + S.coopHp);
+    SND.play(win ? 'tada' : 'bubu'); show('#sc-result');
+  }, 1300);
 }
 
 /* =========================================================
@@ -1315,19 +1361,17 @@ $('#freeToggle').addEventListener('click', function(){
    ========================================================= */
 function onChoiceClick(e, handler){ var b = e.target.closest ? e.target.closest('.choice') : null; if(!b || b.disabled) return; handler(parseInt(b.getAttribute('data-i'), 10), b); }
 $('#qChoices').addEventListener('click', function(e){ onChoiceClick(e, function(i, b){ if(S.mode === 'drill') drillAnswer(i, b); else battleAnswer(i, b); }); });
-$('#ch-A').addEventListener('click', function(e){ onChoiceClick(e, function(i, b){ twoAnswer('A', i, b); }); });
-$('#ch-B').addEventListener('click', function(e){ onChoiceClick(e, function(i, b){ twoAnswer('B', i, b); }); });
+$('#ch-A').addEventListener('click', function(e){ onChoiceClick(e, function(i, b){ if(S.mode === 'coop') coopAnswer('A', i, b); else twoAnswer('A', i, b); }); });
+$('#ch-B').addEventListener('click', function(e){ onChoiceClick(e, function(i, b){ if(S.mode === 'coop') coopAnswer('B', i, b); else twoAnswer('B', i, b); }); });
 
-var TITLES = {drill: 'よむ：ひとりで', ai: 'よむ：AIと バトル', two: 'よむ：ふたりで', set: 'あわせる：ひとりで', setai: 'あわせる：AIと バトル'};
+var TITLES = {drill: 'よむ：ひとりで', ai: 'よむ：AIと バトル', two: 'ふたりで たいせん', coop: 'ふたりで きょうりょく', set: 'あわせる：ひとりで', setai: 'あわせる：AIと バトル'};
 $$('.modebtn').forEach(function(b){
   b.addEventListener('click', function(){
     var mode = this.getAttribute('data-mode'); sndPi();
     if(mode === 'free'){ startFree(); return; }
     S.mode = mode;
     var isSet = (mode === 'set' || mode === 'setai'), isAi = (mode === 'ai' || mode === 'setai');
-    $('#groupAi').style.display = isAi ? 'block' : 'none';
     $('#groupAns').style.display = isSet ? 'none' : 'block';
-    $('#groupHint').style.display = isSet ? 'none' : 'block';
     kindLabels(isSet);
     $('#setupTitle').textContent = TITLES[mode] || 'せってい';
     show('#sc-setup');
@@ -1337,7 +1381,7 @@ function kindLabels(isSet){
   var b = $$('#optKind .opt'); if(b.length < 3) return;
   b[0].innerHTML = isSet ? '<span>じこくに あわせる<span class="ex">「7じ35ふんに あわせてね」</span></span>' : '<span>いまの じかん<span class="ex">「この とけいは なんじ？」</span></span>';
   b[1].innerHTML = isSet ? '<span>すすめる・もどす<span class="ex">「15ふん すすめてね」</span></span>' : '<span>なんぷん あと・まえ<span class="ex">「15ふん あとは なんじ？」</span></span>';
-  $('#levelNote').textContent = (isSet ? 'すすめる・もどす' : 'あと・まえの もんだい') + '：レベル1＝1じかん／レベル2＝30ぷん・1じかん／レベル3＝5〜30ぷん・1じかん';
+  $('#levelNote').textContent = (isSet ? 'すすめる・もどす' : 'あと・まえの もんだい') + '：レベル1＝1じかん／レベル2＝30ぷん・1じかん／レベル3・4＝5〜30ぷん・1じかん';
 }
 function bindOpts(sel, onPick){
   var box = $(sel);
@@ -1348,17 +1392,17 @@ function bindOpts(sel, onPick){
   });
 }
 bindOpts('#optKind', function(v){ S.kind = v; });
-bindOpts('#optLevel', function(v){ S.level = parseInt(v, 10); });
+bindOpts('#optLevel', function(v){ S.level = parseInt(v, 10); S.showMin = (S.level < 4); });
 bindOpts('#optAns', function(v){ S.ans = v; });
 bindOpts('#optHint', function(v){ S.useHint = (v === '1'); });
 bindOpts('#optMin', function(v){ S.showMin = (v === '1'); renderMinis(); });
 bindOpts('#optAi', function(v){ S.aiLv = parseInt(v, 10); });
 function markSel(sel, val){ $$(sel + ' .opt').forEach(function(b){ b.classList.toggle('sel', b.getAttribute('data-v') === String(val)); }); }
 function startCurrent(){
-  if(S.mode === 'drill') startDrill(); else if(S.mode === 'ai') startBattle(); else if(S.mode === 'two') startTwo();
+  if(S.mode === 'drill') startDrill(); else if(S.mode === 'ai') startBattle(); else if(S.mode === 'two') startTwo(); else if(S.mode === 'coop') startCoop();
   else if(S.mode === 'set') startSet(); else if(S.mode === 'setai') startSetAi(); else startFree();
 }
-function stopAll(){ S.running = false; stopTimer(); ovToken++; S.ovNext = null; $('#overlay').classList.remove('active'); if(typeof hideFb === 'function') hideFb(); }
+function stopAll(){ S.resolved = true; $('#sc-two').classList.remove('coop'); S.running = false; stopTimer(); ovToken++; S.ovNext = null; $('#overlay').classList.remove('active'); if(typeof hideFb === 'function') hideFb(); }
 function quit(){ stopAll(); show('#sc-title'); }
 function backToSetup(){ stopAll(); show('#sc-setup'); }
 $('#startBtn').addEventListener('click', function(){ sndPi(); startCurrent(); });
@@ -1426,6 +1470,10 @@ var THUMBS = {
     tRect(14, 22, 92, 34, '#fffdf7', '11じ', 16, true) + tRect(214, 22, 92, 34, '#fffdf7', '12じ', 16, true) +
     tRect(14, 124, 92, 34, '#fffdf7', '11じ30ぷん', 13) + tRect(214, 124, 92, 34, '#fffdf7', '12じ', 16) +
     tText(160, 90, 'VS', 13, '#fdf6ec'); },
+  coop: function(){ return '<rect x="0" y="82" width="320" height="16" fill="#5b4636"/>' +
+    thumbClock(26, 4, 74, 3, 0, false, true) + thumbClock(26, 102, 74, 9, 30, false) +
+    tRect(112, 22, 64, 34, '#fffdf7', '3じ', 15, true) + tRect(112, 124, 64, 34, '#fffdf7', '9じ30ぷん', 11) +
+    tText(250, 64, '👾', 54) + tText(250, 128, 'のこり 3', 17, '#e8607a') + tText(160, 90, 'いっしょに', 11, '#fdf6ec'); },
   set: function(){ return thumbClock(14, 24, 140, 7, 15, true) + tText(240, 22, '7じ15ふんに', 17, '#e8607a') +
     tRect(172, 42, 64, 34, '#e9b949', '◀', 18) + tRect(246, 42, 64, 34, '#e9b949', '▶', 18) +
     tRect(172, 84, 138, 24, '#fffdf7', 'もどす', 13) + tRect(172, 120, 138, 40, '#e9b949', 'けってい！', 18); },
@@ -1474,7 +1522,7 @@ setFace(FACE);
 setInterval(function(){ if($('#sc-title').classList.contains('active')) tickTitle(); }, 1000);
 
 window.__clockGame = { makeQuestion: makeQuestion, makeSetQuestion: makeSetQuestion, minutesFor: minutesFor, spansFor: spansFor,
-  timeLabel: timeLabel, spanLabel: spanLabel, addMin: addMin, clockSVG: clockSVG, snd: SND, setFace: setFace, faces: FACES };
+  timeLabel: timeLabel, spanLabel: spanLabel, addMin: addMin, clockSVG: clockSVG, snd: SND, setFace: setFace, faces: FACES, state: function(){ return S; } };
 })();
 </script>
 
