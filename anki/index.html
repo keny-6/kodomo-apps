@@ -97,6 +97,8 @@ th:first-child,td:first-child{text-align:left}
 .map{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;width:100%;aspect-ratio:1.3}.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
 .map .m{border-radius:6px;border:1px solid var(--line);background:var(--paper);font-weight:700;font-size:clamp(9px,1.5vw,13px);display:grid;place-items:center;white-space:nowrap;overflow:hidden}
 .l-1{background:#f9c4ce!important}.l1{background:#fff1cc!important}.l2{background:#cfe6c9!important}.l3{background:var(--leaf-d)!important;color:#fff}
+.k-1{background:#f9c4ce!important}.k1{background:#d9e8f6!important}.k2{background:#fff1cc!important}.k3{background:#cfe6c9!important}.k4{background:var(--leaf-d)!important;color:#fff}
+.ngt{width:100%;max-width:560px;margin:16px auto 0;border-color:var(--cherry);background:#fff3f5;min-height:88px}.ngt .num{background:var(--cherry-d);color:#fff}
 .leg{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;font-size:14px;font-weight:700}
 .leg i{display:inline-block;width:16px;height:16px;border-radius:5px;border:1px solid var(--line);vertical-align:-3px;margin-right:4px}
 .tri{position:relative;margin-top:4px;width:min(64vw,27vh,340px);aspect-ratio:1.12}
@@ -231,7 +233,7 @@ const st=id=>D.f[id]||(D.f[id]={n:0,ng:0,box:0});
 let SYNC=null,OT=[],OTs='';
 const num=x=>Number.isFinite(+x)?+x:0,NK=['n','ok','t','ms','mc','sn','sok','cr','pr'],MX=['b','pt'];
 const ent=o=>o&&typeof o==='object'?Object.entries(o):[];
-function normDay(d){const r={n:0,ok:0,t:0};NK.forEach(k=>{if(d[k])r[k]=num(d[k])});if(d.L)r.L=num(d.L);
+function normDay(d){const r={n:0,ok:0,t:0};NK.forEach(k=>{if(d[k])r[k]=num(d[k])});if(d.L2)r.L2=num(d.L2);
   if(d.m){r.m={};ent(d.m).forEach(([i,x])=>{if(F[i])r.m[i]=num(x)})}
   if(Array.isArray(d.up))r.up=d.up.filter(i=>F[i]);
   MX.forEach(k=>{if(d[k]){r[k]={};ent(d[k]).forEach(([i,x])=>{r[k][num(i)]=num(x)})}});
@@ -244,7 +246,7 @@ function norm(o){const r={day:{},f:{},d:{},bt:{},goal:{},pic:num(o.pic)};
   ent(o.d).forEach(([i,a])=>{if(DEMO[i]&&Array.isArray(a))r.d[i]={p:num(a[0]),n:num(a[1]),ok:num(a[2]),t:num(a[3]),face:Math.max(0,Math.min(3,num(a[4])|0))}});
   ent(o.bt).forEach(([k,x])=>{if(k[0]!=='t')r.bt[k]=num(x)});
   ent(o.goal).forEach(([k,g])=>{if(g)r.goal[k]={n:num(g.n)||5,f:num(g.f)}});return r}
-function addDay(a,b){NK.forEach(k=>{if(b[k])a[k]=(a[k]||0)+b[k]});a.L=Math.max(a.L||0,b.L||0);
+function addDay(a,b){NK.forEach(k=>{if(b[k])a[k]=(a[k]||0)+b[k]});if(b.L2!=null)a.L2=Math.max(a.L2||0,b.L2);
   if(b.m){a.m=a.m||{};for(const i in b.m)a.m[i]=(a.m[i]||0)+b.m[i]}
   if(b.up)a.up=[...new Set((a.up||[]).concat(b.up))];
   MX.forEach(k=>{if(b[k]){a[k]=a[k]||{};for(const i in b[k])a[k][i]=Math.max(a[k][i]||0,b[k][i])}});
@@ -253,18 +255,23 @@ function addDay(a,b){NK.forEach(k=>{if(b[k])a[k]=(a[k]||0)+b[k]});a.L=Math.max(a
 function dv(k){const o=D.day[k],B=OT.map(x=>x.day[k]).filter(Boolean);if(!B.length)return o;return B.reduce(addDay,o?JSON.parse(JSON.stringify(o)):{n:0,ok:0,t:0})}
 const tv=()=>dv(dk())||today();
 function fv(id){let r=D.f[id];OT.forEach(o=>{const x=o.f[id];if(!x)return;if(!r){r=x;return}
-  const w=(x.at||0)>(r.at||0)||((x.at||0)===(r.at||0)&&(x.n>r.n||x.n===r.n&&x.box<r.box))?x:r;r={n:r.n+x.n,ng:r.ng+x.ng,box:w.box,h:w.h||'',at:w.at||0}});return r}
+  const w=(x.at||0)>(r.at||0)||((x.at||0)===(r.at||0)&&(x.n>r.n||x.n===r.n&&x.box<r.box))?x:r,q=(w===x?r:x).h||'',h=w.h||'';r={n:r.n+x.n,ng:r.ng+x.ng,box:w.box,h:h.includes(q)?h:(q+h).slice(-10),at:w.at||0}});return r}
 function mv(i){const a=D.d[i],B=OT.map(o=>o.d[i]).filter(Boolean);return B.reduce((r,x)=>({p:r.p+x.p,n:r.n+x.n,ok:r.ok+x.ok,t:r.t+x.t,face:r.face||x.face}),a?Object.assign({},a):B.length?{p:0,n:0,ok:0,t:0,face:0}:undefined)}
 /* おくる ぶん：ふるい日は かずだけに して 小さくする */
 function mine(){const ks=Object.keys(D.day).filter(k=>D.day[k].n).sort(),full=new Set(ks.slice(-14)),day={};
-  ks.forEach(k=>{const d=D.day[k],r={};NK.concat('L').forEach(x=>{if(d[x])r[x]=x==='t'||x==='ms'?Math.round(d[x]):d[x]});if(d.b)r.b=d.b;
+  ks.forEach(k=>{const d=D.day[k],r={};NK.concat('L2').forEach(x=>{if(d[x])r[x]=x==='t'||x==='ms'?Math.round(d[x]):d[x]});if(d.b)r.b=d.b;
     if(full.has(k)){['m','up','pt','lap'].forEach(x=>{if(d[x])r[x]=d[x]});if(d.g){r.g={};for(const i in d.g){const g=d.g[i];r.g[i]={p:g.p,n:g.n,ok:g.ok,u:g.u||0}}}}day[k]=r});
   const f={},d={};for(const i in D.f){const s=D.f[i];f[i]=[s.n||0,s.ng||0,s.box||0,s.h||'',s.at||0]}for(const i in D.d){const r=D.d[i];d[i]=[r.p,r.n,r.ok,Math.round(r.t),r.face||0]}
   return {v:1,day,f,d,bt:D.bt,goal:D.goal||{},pic:D.pic||0}}
 function pullOT(){if(!SYNC)return false;let a=[];try{a=SYNC.others()}catch(e){}const s=JSON.stringify(a);if(s===OTs)return false;OTs=s;OT=a.map(norm);
   let c=0;OT.forEach(o=>{for(const k in o.bt)if(o.bt[k]>(D.bt[k]||0)){D.bt[k]=o.bt[k];c=1}
     for(const k in o.goal){D.goal=D.goal||{};if(!D.goal[k]){D.goal[k]=o.goal[k];c=1}}if(o.pic>(D.pic||0)){D.pic=o.pic;c=1}});if(c)save();return true}
-const lv=id=>{const x=fv(id);return x?x.box:0};         // -1=まちがえた 0=まだ 1..3
+/* しきの だんかいは「ちょっきん 10かいの せいとうりつ」で きめる（あそびかたも はやさも とわない）。
+   0=まだ 1=1〜2かいだけ -1=50%みまん 2=50〜79% 3=80%いじょう 4=おぼえた（5かい いじょう といて 90%いじょう） */
+const hs=id=>{const x=fv(id);return x&&x.h?x.h.slice(-10):''},acc=id=>{const h=hs(id);return h?h.split('1').length-1:0};
+const lv=id=>{const n=hs(id).length,p=n?acc(id)/n*100:0;return !n?0:n<3?1:p<50?-1:p<80?2:n>=5&&p>=90?4:3};
+/* にがて：ちょっきん 10かいの せいとうりつが 80%みまん */
+const nig=()=>pool().filter(f=>{const h=hs(f.id);return h&&acc(f.id)/h.length<.8});
 const FAST=4000;
 /* strong=じぶんで こたえを だした とき だけ「おぼえた」に すすむ */
 function rec(id,ok,ms,strong){
@@ -275,17 +282,17 @@ function rec(id,ok,ms,strong){
   if(ok&&strong&&ms<30000){d.ms=(d.ms||0)+ms;d.mc=(d.mc||0)+1}
   s.h=((s.h||'')+(ok?1:0)).slice(-10);
   if(id&&s.h.endsWith('0111')){d.up=d.up||[];if(!d.up.includes(id))d.up.push(id)}
-  d.L=learned(ALL);
+  d.L2=learned(ALL);   // L は まえの きまり（4びょう いないに 3かい）で かぞえた かず
   S.n++;if(ok)S.ok++;else if(id)S.miss.add(id);
   touch();save();
   const g=gm(S.i);g.n++;g.rn=(g.rn||0)+1;if(ok){g.ok++;g.rok=(g.rok||0)+1;const c=$('#ch'),t=chN(tv());if(c&&c.textContent!=='🍒'+t){c.textContent='🍒'+t;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}}if(g.h.length<60)g.h+=ok?1:0;save();
   const e=$('#td');if(e){e.textContent=tv().n;$('#tg').textContent=GOAL()}const N=tv().n;if(N%STEP===0){d.ru=N;save();rankUp(N)}if(SYNC)SYNC.changed();const e2=$('#strip');if(e2)e2.innerHTML=strip();
 }
 const pool=()=>ALL.filter(f=>D.op==='both'||f.op===D.op);
-const learned=p=>p.filter(f=>lv(f.id)===3).length;
+const learned=p=>p.filter(f=>lv(f.id)===4).length;
 
 /* ===== だしかた：まちがえた しきは 2もん あと→5もん あと→11もん あと に また でる ===== */
-const wt=id=>{const s=fv(id);return !s?2:({'-1':8,0:2,1:4,2:1.5,3:.3})[s.box]};
+const wt=id=>hs(id).endsWith('0')?8:({'-1':8,0:2,1:4,2:5,3:1.5,4:.3})[lv(id)];
 function weak(p,n){return p.map(f=>({f,k:Math.pow(Math.random(),1/wt(f.id))})).sort((x,y)=>y.k-x.k).slice(0,n).map(x=>x.f)}
 class Deck{
   constructor(p){this.p=p;this.step=0;this.q=[];this.lvl={};this.bag=[];this.last=null}
@@ -711,7 +718,7 @@ const DEMO=[
   ready('もくひょう '+G().n+'もん',startB('30びょうで '+G().n+'もん せいかいしたら クリア'),go);
 }},
 {n:'にがてだけ 30びょう',s:'まちがえた しきだけを あつめて、なんども だす',go(){
-  const bad=()=>pool().filter(f=>{const x=fv(f.id);return x&&(x.box===-1||(x.h||'').slice(-4).includes('0'))});
+  const bad=nig;
   const set=()=>{const b=weak(bad(),12),o=weak(pool().filter(f=>!b.includes(f)),72);return b.concat(o.slice(0,Math.max(0,5-b.length)))};
   const go=()=>sprint({sec:30,key:'bad',pool:set(),end(o){const n=bad().length;result(o,n?'にがてな しき あと '+n+'こ':'にがてな しきが なくなった！',!n,go)}});
   const b=bad();ready('にがてな しき '+b.length+'こ',(b.length?`<div class="miss">${b.slice(0,12).map(f=>`<span>${tx(f)}＝${f.ans}</span>`).join('')}</div>`:'<div class="msg">いまは ないよ。まだ おぼえて いない しきを だすね</div>')+startB(''),go,1);
@@ -727,8 +734,21 @@ const DEMO=[
   menu();
 }},
 /* 2026-12-31 に ためした さくらんぼの れんしゅう。やめたけれど、とった きろくは「まいにちの きろく」に なまえつきで のこす */
-...['10の はこ','10に なる ペア','わける さくらんぼ','さくらんぼ うめ','さくらんぼ ペア'].map(n=>({n,off:1}))
+...['10の はこ','10に なる ペア','わける さくらんぼ','さくらんぼ うめ','さくらんぼ ペア'].map(n=>({n,off:1})),
+{n:'にがてだけ 10もん',s:'とけい なし。まちがえた しきから でる',go(){
+  /* せいとうりつの ひくい 8こから 5こ えらんで 2かいずつ。まちがえた しきは 3もん あとに また でる */
+  const ps=pool(),b=shuf(nig()).sort((x,y)=>acc(x.id)/hs(x.id).length-acc(y.id)/hs(y.id).length).slice(0,8),c=shuf(b).slice(0,5);
+  weak(ps.filter(f=>!b.includes(f)),72).forEach(f=>{if(c.length<5)c.push(f)});
+  const q=c.slice();let k=0;
+  show(frame(`<div class="stage"><div id="q"></div><div class="msg" id="msg"></div></div>${padH()}`,'two'),base({k:key}));
+  (function nx(){
+    if(k>=10){const n=nig().length;return finish(n?'にがてな しき あと '+n+'こ':'にがてな しきが なくなった！')}
+    const f=q.shift();k++;info(k+' / 10');$('#q').innerHTML=eqH(f);
+    ask(f.ans,(ok,ms)=>{rec(f.id,ok,ms,1);q.splice(ok?q.length:Math.min(3,q.length),0,f);nx()});
+  })();
+}}
 ];
+const NG=26;
 /* そろタッチの ばんめん（ブロックたしざんと おなじ いろ・ならび）。ひだりの れつが 10、みぎが 1 */
 const board2=v=>`<span class="sb" role="img" aria-label="ばんめん ${v}">${[Math.floor(v/10),v%10].map(d=>`<span><i class="f${d>=5?' on':''}"></i><u></u>${[1,2,3,4].map(b=>`<i class="${d%5>=b?'on':''}"></i>`).join('')}</span>`).join('')}</span>`;
 /* ===== せいかいの ごほうび =====
@@ -751,6 +771,7 @@ function home(){
   ${(x=>`<button class="big xl start" data-c="next">${x==null?(lap().no+1)+'しゅうめへ':tv().n?'つづきから':'はじめる'} ▶<small>${x==null?'1. '+DEMO[MENU[0]].n:(MENU.indexOf(x)+1)+'. '+DEMO[x].n}</small></button>`)(MENU.find(x=>!cleared(x)))}
   <div class="seg">${[['+','たしざん'],['-','ひきざん'],['both','りょうほう']].map(([v,t])=>`<button class="${D.op===v?'on':''}" data-c="op:${v}">${t}</button>`).join('')}</div>
   <div class="gift">${tree(chN(tv()))}<div><b>せいかいの ごほうび</b><p>🍒 きょう <em>${chN(tv())}</em>こ　<small>ぜんぶで ${sumD(chN)}こ</small><br><small>せいかい 10もんで 1こ（つぎまで あと ${10-tv().ok%10}もん）</small></p><p>👑 きょう <em>${tv().cr||0}</em>こ　<small>ぜんぶで ${sumD(d=>d.cr||0)}こ</small><br><small>せいかいりつが いつもより 上がると 1こ</small></p></div></div>
+  ${(n=>`<button class="tile ngt" data-c="go:${NG}"><div class="num">${n||'💮'}</div><div><b>${DEMO[NG].n} ▶</b><span>${n?'とけい なし。まちがえた しきから でる。いま にがてな しきは '+n+'こ':'いま にがてな しきは ないよ。まだ おぼえて いない しきを だすね'}</span></div></button>`)(nig().length)}
   <h2 class="sec">きょうの かだい　${lap().no}しゅうめ</h2><div class="list task">${MENU.map((i,j)=>{const n=ln(i),g=(tv().g||{})[i],c=n>=Q(i);
     return `<button class="tile${c?' done':''}" data-c="go:${i}"><div class="num">${c?'✓':j+1}</div><div><b>${DEMO[i].n}</b><span>${DEMO[i].s}</span><div class="tp"><div class="bar"><i style="width:${Math.min(100,n/Q(i)*100)}%"></i></div><em>${n} / ${Q(i)}${un(i)}</em></div>${g&&g.p?`<span class="pn">きょう ${g.p}かい・${g.n}もん・せいとうりつ ${pc(g)}%</span>`:''}</div></button>`}).join('')}</div>
   <div class="prog" style="margin-top:22px">おぼえた しき ${L} / 72<div class="bar"><i style="width:${L/72*100}%"></i></div></div>
@@ -762,7 +783,8 @@ function home(){
   <p>つないだ端末を合わせた記録です。遊んだ時間が長いもの、何度も選ばれているものが、合っている候補です。</p>
   <table><tr><th>デモ</th><th>回数</th><th>時間</th><th>問題</th><th>正解</th><th>感想</th></tr>${DEMO.map((d,i)=>{const r=mv(i);if(d.off&&!r)return '';return `<tr><td>${d.n}</td>${r?`<td>${r.p}</td><td>${r.t<60000?Math.round(r.t/1000)+'秒':Math.round(r.t/60000)+'分'}</td><td>${r.n}</td><td>${r.n?Math.round(r.ok/r.n*100)+'%':'−'}</td><td>${['−','😣','🙂','😆'][r.face||0]}</td>`:'<td>0</td><td>−</td><td>−</td><td>−</td><td>−</td>'}</tr>`}).join('')}</table>
   <p><b>まちがえた式：</b>${wk.length?wk.map(f=>tx(f)+'＝'+f.ans+'（'+fv(f.id).ng+'回）').join('、'):'まだ ありません'}</p>
-  <p><b>「おぼえた」の基準：</b>数字を打つ遊び方（めくりカード・ペアあわせ・こたえあつめ以外）で、4秒以内の正解が3回たまった式。間違えると最初からです。</p>
+  <p><b>「おぼえた」の基準：</b>直近10回のうち90%以上正解した式です（5回以上解いたものだけ）。どの遊び方の正解・間違いも数えます。速さは問いません。</p>
+  <p><b>「にがて」の基準：</b>直近10回の正答率が80%より低い式です。「にがてだけ 10もん」は、正答率の低い8個から5個を選んで、2回ずつ出します。</p>
   <p style="margin-top:10px" class="row"><button class="small" data-c="snd">おと：${D.snd?'ON':'OFF'}</button><button class="small" data-c="rst">きろくを けす</button></p><p>「きろくを けす」で消えるのは、この端末で解いた分だけです。</p></details>
   </div></div>`,{op(v){D.op=v;save();home()},go(i){begin(+i)},cal(){cal()},next:goNext,sync(){SYNC&&SYNC.openPanel()},snd(v,el){D.snd=D.snd?0:1;save();el.textContent='おと：'+(D.snd?'ON':'OFF')},
    rst(v,el){if(!el.dataset.a){el.dataset.a=1;el.textContent='ほんとうに けす？';setTimeout(()=>{delete el.dataset.a;el.textContent='きろくを けす'},3000);return}D.f={};D.d={};D.day={};D.bt={};D.sw={};D.lr={};D.gh={};D.goal={};D.ac={};D.pic=0;save();if(SYNC)SYNC.changed();home()}});
@@ -784,7 +806,7 @@ function cal(sel,mon){
   const d=dv(sel)||{n:0,ok:0,t:0},pk=P.filter(k=>k<sel).pop(),o=pk&&dv(pk),n=new Date();
   const sp=r=>r&&r.mc?Math.round(r.ms/r.mc/100)/10:null;
   const BS=[30,20,45].find(x=>P.some(k=>dv(k).b&&dv(k).b[x]))||30,bv=r=>r&&r.b?r.b[BS]:null;
-  const M=[['やった かず','もん',d.n,o&&o.n,1],['せいかいした かず','もん',d.ok,o&&o.ok,1],['せいとうりつ','%',pc(d),pc(o),1],[BS+'びょうの さいこう','もん',bv(d),bv(o),1],['10びょうの さいこう','もん',d.b&&d.b[10],o&&o.b&&o.b[10],1],['1もんの はやさ','びょう',sp(d),sp(o),-1],['おぼえた しき','こ',d.L,o&&o.L,1]];
+  const M=[['やった かず','もん',d.n,o&&o.n,1],['せいかいした かず','もん',d.ok,o&&o.ok,1],['せいとうりつ','%',pc(d),pc(o),1],[BS+'びょうの さいこう','もん',bv(d),bv(o),1],['10びょうの さいこう','もん',d.b&&d.b[10],o&&o.b&&o.b[10],1],['1もんの はやさ','びょう',sp(d),sp(o),-1],['おぼえた しき','こ',d.L2,o&&o.L2,1]];
   const PT=[30,60,0].find(x=>[d,o].some(q=>q&&q.pt&&q.pt[x]!=null));if(PT!=null)M.splice(3,0,['プリント（'+(PT?PT+'びょう':'じかん なし')+'）','てん',d.pt&&d.pt[PT],o&&o.pt&&o.pt[PT],1]);
   const f=x=>x==null?'−':x;
   const rows=M.map(([t,u,a,b,g])=>{const has=a!=null&&b!=null,df=has?Math.round((a-b)*10)/10:0,up=df*g>0;
@@ -804,7 +826,7 @@ function cal(sel,mon){
    ${(d.up||[]).length?`<section><h3>にがて → できるように なった しき</h3><div class="miss">${chip(d.up.map(x=>[x]),'gd')}</div></section>`:''}
    ${mis.length?`<section><h3>この ひに まちがえた しき</h3><div class="miss">${chip(mis)}</div></section>`:''}
    ${ks.length>1?`<section class="ch3">${bars('やった かず','もん',ks,r=>r.n,sel)}${bars('せいとうりつ','%',ks,pc,sel,100)}${bars(BS+'びょうの さいこう','もん',ks,bv,sel)}</section>`:''}
-   <section><h3>おぼえた しきの マップ</h3><div class="maps">${['+','-'].map(op=>{let c='';for(let q=0;q<8;q++)for(let b=2;b<=9;b++){const f=F[op==='+'?(9-q)+'+'+b:(11+q)+'-'+b];c+=f?`<span class="m l${lv(f.id)}">${f.a}${sg(op)}${f.b}</span>`:'<span></span>'}return `<div class="map">${c}</div>`}).join('')}</div><div class="leg" style="margin-top:10px"><span><i></i>まだ</span><span><i class="l-1"></i>まちがえた</span><span><i class="l1"></i>できた</span><span><i class="l2"></i>もうすこし</span><span><i class="l3"></i>おぼえた</span></div></section>
+   <section><h3>おぼえた しきの マップ</h3><div class="maps">${['+','-'].map(op=>{let c='';for(let q=0;q<8;q++)for(let b=2;b<=9;b++){const f=F[op==='+'?(9-q)+'+'+b:(11+q)+'-'+b];c+=f?`<span class="m k${lv(f.id)}">${f.a}${sg(op)}${f.b}</span>`:'<span></span>'}return `<div class="map">${c}</div>`}).join('')}</div><p class="lead" style="margin-top:10px">1つの しきを といた、ちょっきん 10かいの せいとうりつ</p><div class="leg"><span><i></i>まだ</span><span><i class="k1"></i>1〜2かいだけ</span><span><i class="k-1"></i>50%より した</span><span><i class="k2"></i>50%から</span><span><i class="k3"></i>80%から</span><span><i class="k4"></i>おぼえた（90%から）</span></div></section>
    <section><div class="calh"><button class="small" data-c="mv:${mk(-1)}" aria-label="まえの つき">◀</button><b>${y.getFullYear()}ねん ${y.getMonth()+1}がつ</b><button class="small" data-c="mv:${mk(1)}" aria-label="つぎの つき" ${mk(0)>=dk(n).slice(0,7)?'disabled style="visibility:hidden"':''}>▶</button></div>
    <div class="cal">${c}</div>
    <p class="lead">この つき：${days}にち・${mn}もん・せいとうりつ ${mn?Math.round(mo/mn*100)+'%':'−'}<br>メダル：🥉 ${md[1]+md[2]}こ　🥈 ${md[3]+md[4]}こ　🥇 ${md[5]}こ</p>
