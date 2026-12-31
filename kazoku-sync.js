@@ -115,12 +115,12 @@ function updPanel(){
     b.innerHTML='<h2>☁️ かぞくで いっしょ</h2><p>この きのうは まだ じゅんび ちゅう です。</p><button data-a="close">とじる</button>';return;
   }
   if(ST.fid){
-    b.innerHTML='<h2>☁️ かぞくで いっしょ</h2><p>この たんまつは つながって います。ほかの たんまつで この コードを いれると、おなじ シールちょう に なります。</p>'+
+    b.innerHTML='<h2>☁️ かぞくで いっしょ</h2><p>この たんまつは つながって います。ほかの たんまつで この コードを いれると、おなじ きろく・シールちょう に なります。</p>'+
       '<div class="code">'+fmtCode(ST.fid)+'</div><p><small>コードは メモして おいてください（アプリを けしても、コードを いれれば もどせます）。</small></p>'+
       '<div class="st">'+stText()+'</div>'+
       '<button class="pri" data-a="now">いま どうき</button><button data-a="close">とじる</button><button data-a="off">つなぎを はずす</button>';
   }else{
-    b.innerHTML='<h2>☁️ かぞくで いっしょ</h2><p>ほかの たんまつ（iPad・iPhone など）と シールちょう を いっしょに します。ネットに つながって いれば じどうで ほぞん・よみこみ します。</p>'+
+    b.innerHTML='<h2>☁️ かぞくで いっしょ</h2><p>ほかの たんまつ（iPad・iPhone など）と きろく・シールちょう を いっしょに します。ネットに つながって いれば じどうで ほぞん・よみこみ します。</p>'+
       '<p><b>はじめての たんまつ：</b></p><button class="pri" data-a="new">かぞくコードを つくる</button>'+
       '<p style="margin-top:14px"><b>2だいめ から：</b>1だいめ に でている コードを いれる</p><input id="kzIn" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">'+
       '<button class="pri" data-a="join">つなぐ</button><button data-a="close">とじる</button><div class="st" id="kzMsg"></div>';
